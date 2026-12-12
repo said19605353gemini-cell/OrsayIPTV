@@ -2249,7 +2249,14 @@ window.OrsayIPTV.App = (function () {
         window.OrsayIPTV.Platform.init();
         window.OrsayIPTV.Player.init(onPlayerStatus);
         if (window.OrsayIPTV.Remote) {
-            window.OrsayIPTV.Remote.init(getRemoteSnapshot, executeRemoteCommand);
+            window.OrsayIPTV.Remote.init(getRemoteSnapshot, executeRemoteCommand, function (foundUrl) {
+                if (foundUrl) {
+                    state.settings.remoteUrl = foundUrl;
+                    persistState();
+                    fetchRemoteListsAndMerge();
+                    showToast('Telefon/Kumanda baglandi: ' + foundUrl.replace(/^https?:\/\//i, ''), 2500);
+                }
+            });
         }
 
         loadInitialConfig();

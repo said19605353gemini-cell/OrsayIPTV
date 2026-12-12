@@ -510,6 +510,11 @@ function createServer() {
             return;
         }
 
+        if (req.method === 'GET' && pathname === '/api/ping') {
+            sendJson(res, 200, { ok: true, role: 'orsay-remote', mode: 'pc', port: PORT });
+            return;
+        }
+
         if (req.method === 'POST' && pathname === '/api/tv/heartbeat') {
             readBody(req, function (raw) {
                 if (raw) {
