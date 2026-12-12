@@ -792,17 +792,21 @@ html, body {
 
 .mode-tab {
     display: inline-block;
-    width: 246px;
+    width: 185px;
     height: 44px;
     line-height: 40px;
-    margin-right: 12px;
+    margin-right: 9px;
     text-align: center;
     background-color: #162238;
     border: 2px solid #2a3f63;
     border-radius: 6px;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: bold;
     color: #b0c4de;
+}
+
+#tabModeManual {
+    margin-right: 0;
 }
 
 .mode-tab.is-active {

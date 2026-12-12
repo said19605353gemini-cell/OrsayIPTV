@@ -2,9 +2,11 @@
  * OrsayIPTV.Player (Saf ES5)
  * Samsung Orsay SEF Player / pluginPlayer + PC Tarayici HTML5 Video soyutlamasi.
  *
- * Orsay Video Kurali:
+ * Orsay Video Kurallari:
  * - HTML kanvasi 1280x720 iken SEF SetDisplayArea 960x540 koordinat uzayini kullanir (x0.75).
- * - HLS (.m3u8) akislarina "|COMPONENT=HLS" parametresi eklenir.
+ * - HLS (.m3u8) akislarina "|COMPONENT=HLS" ve kalite/bit-hizi parametreleri eklenir.
+ * - SetTotalBufferSize / SetInitialBufferSize / SetPendingBufferSize cagrilari
+ *   InitPlayer'dan SONRA, StartPlayback'tan ONCE yapilmalidir.
  */
 window.OrsayIPTV = window.OrsayIPTV || {};
 
@@ -17,12 +19,15 @@ window.OrsayIPTV.Player = (function () {
     var currentUrl = '';
     var currentRect = { x: 700, y: 64, w: 560, h: 316 };
     var aspectMode = '16:9'; /* '16:9' | '4:3' */
+    var qualityMode = 'balanced'; /* 'balanced' | 'low' | 'auto' */
     var isFullscreen = false;
     var statusCallback = null;
     var reconnectTimer = null;
     var retryCount = 0;
     var MAX_RETRIES = 2;
     var manualStopped = true;
+    var fallbackPlainHlsTried = false;
+    var usedBitrateParams = false;
 
     function notify(state, message) {
         if (typeof statusCallback === 'function') {
@@ -37,15 +42,24 @@ window.OrsayIPTV.Player = (function () {
         }
     }
 
-    function formatOrsayUrl(url) {
+    function formatOrsayUrl(url, forcePlainHls) {
         if (!url) {
             return '';
         }
+        usedBitrateParams = false;
         var lower = url.toLowerCase();
         if (lower.indexOf('|component=') !== -1) {
             return url;
         }
         if (lower.indexOf('.m3u8') !== -1) {
+            if (!forcePlainHls && qualityMode === 'balanced') {
+                usedBitrateParams = true;
+                return url + '|BITRATES=400000~4800000|STARTBITRATE=LOWEST|SKIPBITRATE=LOWEST|COMPONENT=HLS';
+            }
+            if (!forcePlainHls && qualityMode === 'low') {
+                usedBitrateParams = true;
+                return url + '|BITRATES=300000~1800000|STARTBITRATE=LOWEST|SKIPBITRATE=LOWEST|COMPONENT=HLS';
+            }
             return url + '|COMPONENT=HLS';
         }
         return url;
@@ -95,6 +109,19 @@ window.OrsayIPTV.Player = (function () {
         }
     }
 
+    function applySefBuffers() {
+        if (mode !== 'sef' || !sefObj) {
+            return;
+        }
+        /* 2014 Orsay RAM sinirina uygun dengeli tampon (4 MB toplam, 512 KB baslangic) */
+        var totalBuf = (qualityMode === 'low') ? (3 * 1024 * 1024) : (4 * 1024 * 1024);
+        var initBuf = (qualityMode === 'low') ? (384 * 1024) : (512 * 1024);
+        var pendBuf = 256 * 1024;
+        try { sefObj.Execute('SetTotalBufferSize', totalBuf); } catch (e1) {}
+        try { sefObj.Execute('SetInitialBufferSize', initBuf); } catch (e2) {}
+        try { sefObj.Execute('SetPendingBufferSize', pendBuf); } catch (e3) {}
+    }
+
     function scheduleReconnect(reason) {
         if (manualStopped || !currentUrl) {
             return;
@@ -107,8 +134,8 @@ window.OrsayIPTV.Player = (function () {
         notify('buffering', reason + ' - Yeniden baglaniliyor (' + retryCount + '/' + MAX_RETRIES + ')');
         clearReconnect();
         reconnectTimer = setTimeout(function () {
-            startPlaybackInternal(currentUrl);
-        }, 3000);
+            startPlaybackInternal(currentUrl, fallbackPlainHlsTried);
+        }, 2500);
     }
 
     function onSefEvent(eventCode, data1, data2) {
@@ -129,7 +156,17 @@ window.OrsayIPTV.Player = (function () {
                 scheduleReconnect('Ag baglantisi kesildi');
                 break;
             case 6:
-                notify('error', 'Desteklenmeyen video/ses formati');
+                /* Bazi CDN'ler BITRATES etiketini reddederse sade COMPONENT=HLS ile bir kez dene */
+                if (usedBitrateParams && !fallbackPlainHlsTried && currentUrl) {
+                    fallbackPlainHlsTried = true;
+                    notify('buffering', 'Alternatif akis deneniyor...');
+                    clearReconnect();
+                    reconnectTimer = setTimeout(function () {
+                        startPlaybackInternal(currentUrl, true);
+                    }, 400);
+                } else {
+                    notify('error', 'Ses/Video codec hatasi (2014 TV bu akisi cozemiyor)');
+                }
                 break;
             case 7:
                 retryCount = 0;
@@ -183,9 +220,6 @@ window.OrsayIPTV.Player = (function () {
         }
         sefObj = el;
         sefObj.OnEvent = onSefEvent;
-        try {
-            sefObj.Execute('SetInitialBufferSize', 1024 * 1024);
-        } catch (e2) {}
         mode = 'sef';
         return true;
     }
@@ -200,7 +234,7 @@ window.OrsayIPTV.Player = (function () {
         pluginObj.OnAuthenticationFailed = function () { notify('error', 'Yetkilendirme hatasi'); };
         pluginObj.OnStreamNotFound = function () { notify('error', 'Yayin bulunamadi'); };
         pluginObj.OnNetworkDisconnected = function () { scheduleReconnect('Ag kesildi'); };
-        pluginObj.OnRenderError = function () { notify('error', 'Codec/Goruntu hatasi'); };
+        pluginObj.OnRenderError = function () { notify('error', 'Ses/Video codec hatasi'); };
         pluginObj.OnBufferingStart = function () { notify('buffering', 'Onbellege aliniyor...'); };
         pluginObj.OnBufferingComplete = function () {
             retryCount = 0;
@@ -267,22 +301,23 @@ window.OrsayIPTV.Player = (function () {
         }
     }
 
-    function startPlaybackInternal(url) {
+    function startPlaybackInternal(url, forcePlainHls) {
         stopHardwareOnly();
         applyDisplayArea();
         notify('buffering', 'Yayina baglaniliyor...');
 
         if (mode === 'sef' && sefObj) {
-            var sefUrl = formatOrsayUrl(url);
+            var sefUrl = formatOrsayUrl(url, forcePlainHls);
             try {
                 sefObj.Execute('InitPlayer', sefUrl);
                 applyDisplayArea();
+                applySefBuffers();
                 sefObj.Execute('StartPlayback', 0);
             } catch (e1) {
                 notify('error', 'SEF oynatma baslatilamadi');
             }
         } else if (mode === 'plugin' && pluginObj) {
-            var plugUrl = formatOrsayUrl(url);
+            var plugUrl = formatOrsayUrl(url, forcePlainHls);
             try {
                 applyDisplayArea();
                 pluginObj.Play(plugUrl);
@@ -312,14 +347,16 @@ window.OrsayIPTV.Player = (function () {
         }
         manualStopped = false;
         retryCount = 0;
+        fallbackPlainHlsTried = false;
         currentUrl = url;
-        startPlaybackInternal(url);
+        startPlaybackInternal(url, false);
     }
 
     function stop() {
         manualStopped = true;
         currentUrl = '';
         retryCount = 0;
+        fallbackPlainHlsTried = false;
         stopHardwareOnly();
         notify('idle', 'Durduruldu');
     }
@@ -334,6 +371,18 @@ window.OrsayIPTV.Player = (function () {
         if (!isFullscreen) {
             applyDisplayArea();
         }
+    }
+
+    function setQualityMode(qMode) {
+        if (qMode === 'low' || qMode === 'auto' || qMode === 'balanced') {
+            qualityMode = qMode;
+        } else {
+            qualityMode = 'balanced';
+        }
+    }
+
+    function getQualityMode() {
+        return qualityMode;
     }
 
     function toggleAspect() {
@@ -359,6 +408,8 @@ window.OrsayIPTV.Player = (function () {
         stop: stop,
         setFullscreen: setFullscreen,
         setPreviewRect: setPreviewRect,
+        setQualityMode: setQualityMode,
+        getQualityMode: getQualityMode,
         toggleAspect: toggleAspect,
         getAspect: getAspect,
         getMode: function () { return mode; },

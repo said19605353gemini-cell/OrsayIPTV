@@ -2,16 +2,20 @@
  * Orsay IPTV - On Tanimli Kaynak ve Liste Ayarlari (Saf ES5)
  *
  * Varsayilan olarak 22 adet ucretsiz resmi Turk TV kanali (http:// HLS) yuklu gelir.
- * Kendi M3U veya Xtream Codes listenizi kullanmak isterseniz asagidaki alanlari
- * bilgisayarda duzenleyebilir veya TV uzerinden Mavi (D) tusuna basip girebilirsiniz.
+ * 2014 H-Serisi (UE48H5203) donaniminda donma ve 1440p codec hatalarini onlemek icin
+ * destekleyen kanallarda dogrudan 720p (master_720.m3u8 / *_720p.m3u8) akislar secilidir.
  *
- * ONEMLI (2014 H-Serisi TV Notu):
- * Eski Samsung Orsay firmware'i guncel HTTPS/TLS 1.3 sertifikalarini desteklemez.
- * Bu nedenle ucretsiz kanallar ve IPTV adresleri "http://" olarak ayarlanmistir.
+ * TV uzerinden Mavi (D) tusuna basarak:
+ * - Kendi M3U veya Xtream Codes listenizi girebilir,
+ * - "Manuel Ekle" sekmesinden tek tek kanal ekleyebilir,
+ * - "HLS Kalite Limiti" ile Wi-Fi hiziniza gore tampon/bit hizi ayarlayabilirsiniz.
  */
 window.ORSAY_IPTV_CONFIG = {
     /* Varsayilan baslangic modu: 'demo' (Ucretsiz TR TV) | 'm3u' | 'xtream' */
     defaultMode: 'demo',
+
+    /* Varsayilan HLS kalite limiti: 'balanced' (720p) | 'low' (480p) | 'auto' (Sinirsiz) */
+    qualityMode: 'balanced',
 
     /* M3U / M3U8 Liste Adresi (Acik kaynak Turkiye FTA listesi on tanimlidir) */
     m3uUrl: 'https://iptv-org.github.io/iptv/countries/tr.m3u',
@@ -24,21 +28,21 @@ window.ORSAY_IPTV_CONFIG = {
         format: 'm3u8'  /* 'm3u8' (HLS - Orsay'da onerilen) veya 'ts' (MPEG-TS) */
     },
 
-    /* Dahili Ucretsiz Resmi Turk TV Kanallari (2014 Orsay http:// uyumlu) */
+    /* Dahili Ucretsiz Resmi Turk TV Kanallari (2014 Orsay http:// 720p uyumlu) */
     demoChannels: [
         /* --- Ulusal (8) --- */
         {
             id: 'tr_trt1',
             name: 'TRT 1',
             group: 'Ulusal',
-            url: 'http://tv-trt1.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trt1.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
             id: 'tr_atv',
             name: 'ATV',
             group: 'Ulusal',
-            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_1080p.m3u8',
+            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/atv/atv_720p.m3u8',
             logo: ''
         },
         {
@@ -73,14 +77,14 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_a2tv',
             name: 'A2 TV',
             group: 'Ulusal',
-            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv.m3u8',
+            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/a2tv/a2tv_720p.m3u8',
             logo: ''
         },
         {
             id: 'tr_beyaztv',
             name: 'Beyaz TV',
             group: 'Ulusal',
-            url: 'http://beyaztv-live.daioncdn.net/beyaztv/beyaztv.m3u8',
+            url: 'http://beyaztv-live.daioncdn.net/beyaztv/beyaztv_720p.m3u8',
             logo: ''
         },
 
@@ -89,7 +93,7 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_trthaber',
             name: 'TRT Haber',
             group: 'Haber',
-            url: 'http://tv-trthaber.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trthaber.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
@@ -103,7 +107,7 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_ahaber',
             name: 'A Haber',
             group: 'Haber',
-            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber.m3u8',
+            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_720p.m3u8',
             logo: ''
         },
         {
@@ -117,7 +121,7 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_trtworld',
             name: 'TRT World',
             group: 'Haber',
-            url: 'http://tv-trtworld.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trtworld.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
 
@@ -126,7 +130,7 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_trtspor',
             name: 'TRT Spor',
             group: 'Spor',
-            url: 'http://tv-trtspor1.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trtspor1.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
@@ -140,7 +144,7 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_aspor',
             name: 'A Spor',
             group: 'Spor',
-            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8',
+            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8',
             logo: ''
         },
 
@@ -149,14 +153,14 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_trtbelgesel',
             name: 'TRT Belgesel',
             group: 'Belgesel & Kultur',
-            url: 'http://tv-trtbelgesel.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
             id: 'tr_trt2',
             name: 'TRT 2',
             group: 'Belgesel & Kultur',
-            url: 'http://tv-trt2.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trt2.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
 
@@ -165,21 +169,21 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_trtcocuk',
             name: 'TRT Cocuk',
             group: 'Cocuk',
-            url: 'http://tv-trtcocuk.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
             id: 'tr_minikacocuk',
             name: 'Minika Cocuk',
             group: 'Cocuk',
-            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk.m3u8',
+            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk_720p.m3u8',
             logo: ''
         },
         {
             id: 'tr_minikago',
             name: 'Minika Go',
             group: 'Cocuk',
-            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago.m3u8',
+            url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago/minikago_720p.m3u8',
             logo: ''
         },
 
@@ -188,7 +192,7 @@ window.ORSAY_IPTV_CONFIG = {
             id: 'tr_trtmuzik',
             name: 'TRT Muzik',
             group: 'Muzik',
-            url: 'http://tv-trtmuzik.medya.trt.com.tr/master.m3u8',
+            url: 'http://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         }
     ]

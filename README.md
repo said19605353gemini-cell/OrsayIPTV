@@ -67,8 +67,10 @@ window.ORSAY_IPTV_CONFIG = {
 
 ### Yöntem B — TV Ekranından (Mavi Tuş)
 1. Uygulama açıkken kumandadaki **Mavi (D)** (veya **Tools**) tuşuna basın.
-2. Üst sekmeden **M3U / M3U8 URL** veya **Xtream Codes** seçin.
-3. Alanlara gelip **OK** tuşuna basarak ekran klavyesiyle bilgilerinizi girin ve **Kaydet ve Listeyi Yukle** butonuna basın.
+2. Üst sekmeden:
+   - **M3U URL** veya **Xtream Codes** seçip tüm listenizi yükleyebilir,
+   - **+ Manuel Ekle** sekmesinden tek tek kanal ekleyebilirsiniz (`Kanal Adi`, `Kategori`, `Yayin Adresi`) — eklediğiniz kanallar TV hafızasında kalıcı olarak saklanır ve tüm listelere otomatik eklenir.
+3. **M3U URL** veya **Ucretsiz TV** sekmesindeki **HLS Kalite Limiti** alanından bağlantınıza göre `Dengeli 720p (Onerilen)`, `Dusuk Ag (480p - En Az Donma)` veya `Orijinal` seçebilirsiniz.
 
 ---
 
@@ -180,8 +182,10 @@ OrsayIPTV/
 ## 5. Sorun Giderme ve Donanım Notları
 
 1. **`https://` Linkler Açılmıyorsa:** 2014 Orsay firmware'i modern TLS 1.2/1.3 şifrelerini desteklemez. Sağlayıcınızdan mutlaka `http://` link kullanın.
-2. **Ses Var Görüntü Yok / Siyah Ekran:** UE48H5203AWXTK donanımsal olarak **H.264 (AVC)** video ve **AAC / MP3 / AC3** ses destekler; **H.265 (HEVC)** ve 4K yayınlar 2014 donanımında açılmaz.
-3. **Yayın Donuyorsa (Xtream):** Ayarlardan yayın formatını `.m3u8` ile `.ts` arasında değiştirerek deneyin.
+2. **Donma veya Ses/Video Codec Hatası Oluyorsa:**
+   - 2014 H-Serisi donanımı 1080p/720p H.264 + AAC akışlar için tasarlanmıştır (1440p@50fps, H.265/HEVC veya bazı çoklu ses izli yayınlarda takılabilir).
+   - Uygulama içinden **Mavi (D) → HLS Kalite Limiti** ayarını **`Dusuk Ag (480p - En Az Donma)`** yapın.
+   - Xtream kullanıyorsanız Ayarlardan yayın formatını `.m3u8` ile `.ts` arasında değiştirerek deneyin.
 
 ---
 

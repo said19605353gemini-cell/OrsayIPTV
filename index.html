@@ -151,11 +151,12 @@
 
                 <!-- Kaynak Turu Secimi -->
                 <div class="settings-row">
-                    <div class="settings-label">Kaynak Turu</div>
+                    <div class="settings-label">Kaynak / Islem Secimi</div>
                     <div class="settings-tabs">
-                        <div id="tabModeM3u" class="mode-tab">M3U / M3U8 URL</div>
+                        <div id="tabModeM3u" class="mode-tab">M3U URL</div>
                         <div id="tabModeXtream" class="mode-tab">Xtream Codes</div>
-                        <div id="tabModeDemo" class="mode-tab">Ucretsiz TV (TR)</div>
+                        <div id="tabModeDemo" class="mode-tab">Ucretsiz TV</div>
+                        <div id="tabModeManual" class="mode-tab">+ Manuel Ekle</div>
                     </div>
                 </div>
 
@@ -164,6 +165,10 @@
                     <div id="fieldM3uUrl" class="settings-field">
                         <div class="field-label">M3U / M3U8 Baglanti Adresi (URL)</div>
                         <div id="valM3uUrl" class="field-value">http://...</div>
+                    </div>
+                    <div id="fieldM3uQuality" class="settings-field">
+                        <div class="field-label">HLS Kalite Limiti (Donmayi onlemek icin OK ile degistir)</div>
+                        <div id="valM3uQuality" class="field-value">Dengeli 720p (Onerilen)</div>
                     </div>
                     <div class="settings-hint">
                         Ipucu: 2014 Samsung Orsay TV'ler eski TLS nedeniyle <strong>http://</strong> adreslerinde daha kararli calisir.
@@ -192,13 +197,37 @@
 
                 <!-- Ucretsiz TV Bilgisi -->
                 <div id="demoFields" style="display:none;">
+                    <div id="fieldDemoQuality" class="settings-field">
+                        <div class="field-label">HLS Kalite Limiti (Donmayi onlemek icin OK ile degistir)</div>
+                        <div id="valDemoQuality" class="field-value">Dengeli 720p (Onerilen)</div>
+                    </div>
                     <div class="settings-hint">
                         Bu mod, 2014 Samsung Orsay TV uyumlu <strong>http://</strong> tabanli dahili ucretsiz resmi Turk TV kanallarini (TRT, ATV, Kanal D, Star, NOW, TV8 vb.) yukler.
                     </div>
                 </div>
 
+                <!-- Manuel Kanal Ekleme Alanlari -->
+                <div id="manualFields" style="display:none;">
+                    <div id="fieldManName" class="settings-field">
+                        <div class="field-label">Kanal Adi</div>
+                        <div id="valManName" class="field-value">Ornek: Spor Kanalim</div>
+                    </div>
+                    <div id="fieldManGroup" class="settings-field">
+                        <div class="field-label">Kategori</div>
+                        <div id="valManGroup" class="field-value">Manuel Kanallar</div>
+                    </div>
+                    <div id="fieldManUrl" class="settings-field">
+                        <div class="field-label">Yayin Adresi (URL - http://...m3u8 veya .ts)</div>
+                        <div id="valManUrl" class="field-value">http://</div>
+                    </div>
+                    <div id="manualCountHint" class="settings-hint">
+                        Ekli manuel kanal: 0 (Manuel eklenen kanallar tum listelerde kalici olarak saklanir.)
+                    </div>
+                </div>
+
                 <!-- Kaydet / Iptal Butonlari -->
                 <div class="settings-actions">
+                    <div id="btnSettingsExtra" class="action-btn action-danger" style="display:none;">Son Ekleneni Sil</div>
                     <div id="btnSettingsSave" class="action-btn action-primary">Kaydet ve Listeyi Yukle</div>
                     <div id="btnSettingsCancel" class="action-btn action-secondary">Iptal (Return)</div>
                 </div>
