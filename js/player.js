@@ -42,6 +42,14 @@ window.OrsayIPTV.Player = (function () {
         }
     }
 
+    function isHlsUrl(lowerUrl) {
+        return (
+            lowerUrl.indexOf('.m3u8') !== -1 ||
+            lowerUrl.indexOf('?m3u8') !== -1 ||
+            lowerUrl.indexOf('/hls/') !== -1
+        );
+    }
+
     function formatOrsayUrl(url, forcePlainHls) {
         if (!url) {
             return '';
@@ -51,7 +59,7 @@ window.OrsayIPTV.Player = (function () {
         if (lower.indexOf('|component=') !== -1) {
             return url;
         }
-        if (lower.indexOf('.m3u8') !== -1) {
+        if (isHlsUrl(lower)) {
             if (!forcePlainHls && qualityMode === 'balanced') {
                 usedBitrateParams = true;
                 return url + '|BITRATES=400000~4800000|STARTBITRATE=LOWEST|SKIPBITRATE=LOWEST|COMPONENT=HLS';

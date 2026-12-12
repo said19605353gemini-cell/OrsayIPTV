@@ -23,6 +23,12 @@ window.OrsayIPTV.M3U = (function () {
         if (m2 && m2[1]) {
             return trimStr(m2[1]);
         }
+        /* Kapanmamis tirnak iceren hatali #EXTINF satirlarini kurtar (orn. group-title="Ulusal,TV8 5) */
+        var reUnclosed = new RegExp(attrName + '\\s*=\\s*"([^",]+)', 'i');
+        var m3 = reUnclosed.exec(line);
+        if (m3 && m3[1]) {
+            return trimStr(m3[1]);
+        }
         return '';
     }
 
@@ -44,6 +50,11 @@ window.OrsayIPTV.M3U = (function () {
         }
         if (commaIdx !== -1) {
             return trimStr(line.substring(commaIdx + 1));
+        }
+        /* Kapanmamis tirnak durumunda son virgulden sonrasini kullan */
+        var lastComma = line.lastIndexOf(',');
+        if (lastComma !== -1) {
+            return trimStr(line.substring(lastComma + 1));
         }
         return '';
     }
@@ -74,6 +85,7 @@ window.OrsayIPTV.M3U = (function () {
         var channels = [];
         var idx = 0;
         var currentMeta = null;
+        var hasExtinf = false;
         var CHUNK_SIZE = 1500;
 
         function processChunk() {
@@ -91,6 +103,7 @@ window.OrsayIPTV.M3U = (function () {
                     continue;
                 }
                 if (line.indexOf('#EXTINF:') === 0) {
+                    hasExtinf = true;
                     var tvgName = extractAttr(line, 'tvg-name');
                     var displayName = extractExtinfName(line);
                     var group = extractAttr(line, 'group-title');
@@ -116,7 +129,8 @@ window.OrsayIPTV.M3U = (function () {
                         name: currentMeta ? currentMeta.name : ('Kanal ' + chNum),
                         group: currentMeta ? currentMeta.group : 'Genel',
                         url: line,
-                        logo: currentMeta ? currentMeta.logo : ''
+                        logo: currentMeta ? currentMeta.logo : '',
+                        _noExtinf: !hasExtinf
                     });
                     currentMeta = null;
                 }
@@ -137,7 +151,16 @@ window.OrsayIPTV.M3U = (function () {
         processChunk();
     }
 
-    function fetchAndParse(url, onProgress, onSuccess, onError) {
+    function isPlaylistPointer(channels) {
+        if (!channels || channels.length !== 1 || !channels[0]._noExtinf) {
+            return false;
+        }
+        var u = channels[0].url.toLowerCase();
+        return (u.indexOf('.m3u8') === -1 && u.indexOf('.ts') === -1 && u.indexOf('.mp4') === -1);
+    }
+
+    function fetchAndParse(url, onProgress, onSuccess, onError, depth) {
+        depth = depth || 0;
         if (!url) {
             onError('M3U adresi bos olamaz.');
             return;
@@ -172,6 +195,10 @@ window.OrsayIPTV.M3U = (function () {
                 parseAsync(xhr.responseText, onProgress, function (channels) {
                     if (!channels || channels.length === 0) {
                         onError('Liste indirildi ancak icinde gecerli kanal bulunamadi.');
+                        return;
+                    }
+                    if (depth < 2 && isPlaylistPointer(channels)) {
+                        fetchAndParse(channels[0].url, onProgress, onSuccess, onError, depth + 1);
                         return;
                     }
                     onSuccess(channels);
