@@ -15,7 +15,10 @@ var os = require('os');
 var fs = require('fs');
 var path = require('path');
 var urlMod = require('url');
+var execFileSync = require('child_process').execFileSync;
 
+var ROOT_DIR = path.resolve(__dirname, '..');
+var LISTS_DIR = path.join(ROOT_DIR, 'lists');
 var PORT = parseInt(process.argv[2] || process.env.PORT || '8787', 10) || 8787;
 var DEFAULT_TV_IP = process.env.TV_IP || '192.168.1.9';
 var UI_PATH = path.join(__dirname, 'index.html');
@@ -59,7 +62,7 @@ function readBody(req, cb) {
     var total = 0;
     req.on('data', function (c) {
         total += c.length;
-        if (total <= 1024 * 1024) {
+        if (total <= 5 * 1024 * 1024) {
             chunks.push(c);
         }
     });
@@ -259,6 +262,160 @@ function getTvInfoViaUpnp(tvIp, cb) {
             }
         );
     });
+}
+
+function getPrimaryLanIp() {
+    var ips = getLocalIps();
+    var i;
+    for (i = 0; i < ips.length; i++) {
+        if (ips[i] === '192.168.1.6') { return ips[i]; }
+    }
+    for (i = 0; i < ips.length; i++) {
+        if (ips[i].indexOf('192.168.1.') === 0) { return ips[i]; }
+    }
+    return ips[0] || '192.168.1.6';
+}
+
+function detectUsbDrives() {
+    var drives = [];
+    try {
+        var out = execFileSync(
+            'powershell.exe',
+            ['-NoProfile', '-Command', "Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=2' | Select-Object -ExpandProperty DeviceID"],
+            { encoding: 'utf8', timeout: 4000 }
+        );
+        String(out || '').split(/\r?\n/).forEach(function (line) {
+            var d = line.trim();
+            if (/^[A-Za-z]:$/.test(d) && fs.existsSync(d + '\\')) {
+                drives.push(d + '\\');
+            }
+        });
+    } catch (e) {}
+    return drives;
+}
+
+function sanitizeSlug(rawName) {
+    var map = {
+        'ç': 'c', 'Ç': 'C', 'ğ': 'g', 'Ğ': 'G', 'ı': 'i', 'İ': 'I',
+        'ö': 'o', 'Ö': 'O', 'ş': 's', 'Ş': 'S', 'ü': 'u', 'Ü': 'U'
+    };
+    var s = String(rawName || 'Liste').replace(/[çÇğĞıİöÖşŞüÜ]/g, function (ch) { return map[ch] || ch; });
+    s = s.replace(/\.(m3u8|m3u|txt)$/i, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+    return s || ('Liste_' + Date.now());
+}
+
+function countM3uChannels(txt) {
+    var lines = String(txt || '').split(/\r?\n/);
+    var count = 0;
+    for (var i = 0; i < lines.length; i++) {
+        var l = lines[i].trim();
+        if (!l || l.charAt(0) === '#') { continue; }
+        if (/^(https?|rtmp|rtsp|udp|rtp):\/\//i.test(l) || /\.m3u8?(\?|$)|\.ts(\?|$)/i.test(l)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+function upsertCrclistEntry(crcPath, label, targetRef) {
+    var cleanLabel = String(label || 'Liste').replace(/[|\r\n]+/g, ' ').trim();
+    var lines = [];
+    if (fs.existsSync(crcPath)) {
+        lines = fs.readFileSync(crcPath, 'utf8').replace(/\r\n/g, '\n').split('\n');
+    } else {
+        lines = ['# OrsayIPTV M3U Listeleri (crclist.txt)'];
+    }
+    var out = [];
+    var replaced = false;
+    for (var i = 0; i < lines.length; i++) {
+        var t = lines[i].trim();
+        if (!t) { continue; }
+        if (t.charAt(0) === '#') { out.push(t); continue; }
+        var parts = t.split('|');
+        var existingRef = (parts.length > 1 ? parts[1] : parts[0]).trim();
+        var existingLabel = (parts.length > 1 ? parts[0] : '').trim();
+        if (existingRef.toLowerCase() === targetRef.toLowerCase() || existingLabel.toLowerCase() === cleanLabel.toLowerCase()) {
+            out.push(cleanLabel + '|' + targetRef);
+            replaced = true;
+        } else {
+            out.push(t);
+        }
+    }
+    if (!replaced) {
+        out.push(cleanLabel + '|' + targetRef);
+    }
+    fs.mkdirSync(path.dirname(crcPath), { recursive: true });
+    fs.writeFileSync(crcPath, out.join('\n') + '\n', 'utf8');
+}
+
+function fetchRemoteText(targetUrl, hops, cb) {
+    hops = hops || 0;
+    if (!targetUrl || !/^https?:\/\//i.test(targetUrl) || hops > 4) {
+        cb(new Error('Gecersiz URL'));
+        return;
+    }
+    var parsed = urlMod.parse(targetUrl);
+    var client = (parsed.protocol === 'https:') ? https : http;
+    var req = client.get(targetUrl, {
+        headers: { 'User-Agent': 'OrsayIPTV-Bridge/1.0' },
+        timeout: 12000
+    }, function (resp) {
+        if (resp.statusCode >= 300 && resp.statusCode < 400 && resp.headers.location) {
+            var nextUrl = urlMod.resolve(targetUrl, resp.headers.location);
+            resp.resume();
+            fetchRemoteText(nextUrl, hops + 1, cb);
+            return;
+        }
+        if (resp.statusCode < 200 || resp.statusCode >= 300) {
+            resp.resume();
+            cb(new Error('HTTP ' + resp.statusCode));
+            return;
+        }
+        var chunks = [];
+        resp.on('data', function (c) { chunks.push(c); });
+        resp.on('end', function () { cb(null, Buffer.concat(chunks).toString('utf8')); });
+    });
+    req.on('timeout', function () { req.destroy(); cb(new Error('Zaman asimi')); });
+    req.on('error', function (err) { cb(err); });
+}
+
+function buildListsSnapshot() {
+    var pcIp = getPrimaryLanIp();
+    var out = [];
+    var seen = {};
+    var crcPath = path.join(LISTS_DIR, 'crclist.txt');
+    if (fs.existsSync(crcPath)) {
+        var lines = fs.readFileSync(crcPath, 'utf8').split(/\r?\n/);
+        lines.forEach(function (raw) {
+            var l = raw.trim();
+            if (!l || l.charAt(0) === '#') { return; }
+            var idx = l.indexOf('|');
+            var label = idx !== -1 ? l.substring(0, idx).trim() : l.replace(/\.(m3u8?|txt)$/i, '');
+            var ref = idx !== -1 ? l.substring(idx + 1).trim() : l;
+            var fullUrl = /^https?:\/\//i.test(ref)
+                ? ref
+                : ('http://' + pcIp + ':' + PORT + '/lists/' + encodeURIComponent(path.basename(ref)));
+            seen[path.basename(ref).toLowerCase()] = true;
+            out.push({
+                id: 'srv_' + (out.length + 1),
+                label: label,
+                badge: /^https?:\/\//i.test(ref) ? 'AG' : 'USB',
+                url: fullUrl
+            });
+        });
+    }
+    if (fs.existsSync(LISTS_DIR)) {
+        fs.readdirSync(LISTS_DIR).forEach(function (fname) {
+            if (!/\.(m3u|m3u8)$/i.test(fname) || seen[fname.toLowerCase()]) { return; }
+            out.push({
+                id: 'srv_' + (out.length + 1),
+                label: fname.replace(/\.(m3u8?)$/i, '').replace(/[_-]+/g, ' '),
+                badge: 'USB',
+                url: 'http://' + pcIp + ':' + PORT + '/lists/' + encodeURIComponent(fname)
+            });
+        });
+    }
+    return out;
 }
 
 function handleStreamProxy(targetUrl, res, hops) {
@@ -486,6 +643,125 @@ function createServer() {
 
         if (req.method === 'GET' && pathname === '/api/stream-proxy') {
             handleStreamProxy(parsed.query.url || '', res, 0);
+            return;
+        }
+
+        if (req.method === 'GET' && pathname === '/api/lists') {
+            sendJson(res, 200, {
+                ok: true,
+                lists: buildListsSnapshot(),
+                usbDrives: detectUsbDrives()
+            });
+            return;
+        }
+
+        if (req.method === 'GET' && pathname.indexOf('/lists/') === 0) {
+            var fname = decodeURIComponent(pathname.substring('/lists/'.length));
+            var safeFile = path.basename(fname);
+            var fullFile = path.join(LISTS_DIR, safeFile);
+            if (!safeFile || !fs.existsSync(fullFile)) {
+                res.writeHead(404, { 'Access-Control-Allow-Origin': '*' });
+                res.end('Liste bulunamadi');
+                return;
+            }
+            res.writeHead(200, {
+                'Content-Type': 'audio/x-mpegurl; charset=utf-8',
+                'Access-Control-Allow-Origin': '*',
+                'Cache-Control': 'no-store'
+            });
+            fs.createReadStream(fullFile).pipe(res);
+            return;
+        }
+
+        if (req.method === 'POST' && pathname === '/api/list/upload') {
+            readBody(req, function (raw) {
+                var body = {};
+                try { body = JSON.parse(raw); } catch (e) {
+                    sendJson(res, 400, { ok: false, error: 'Gecersiz JSON verisi' });
+                    return;
+                }
+                var label = String(body.name || body.label || '').trim();
+                var rawContent = String(body.content || '').trim();
+                var remoteUrl = String(body.url || '').trim();
+
+                function finishSave(m3uText) {
+                    var chCount = countM3uChannels(m3uText);
+                    if (chCount <= 0) {
+                        sendJson(res, 400, { ok: false, error: 'Gecerli yayin linki bulunamadi (http:// veya .m3u8 icermeli).' });
+                        return;
+                    }
+                    if (!label) {
+                        label = body.filename ? String(body.filename).replace(/\.(m3u8?|txt)$/i, '').replace(/[_-]+/g, ' ') : ('Telefon Liste ' + new Date().toLocaleTimeString());
+                    }
+                    var fileName = sanitizeSlug(body.filename || label) + '.m3u';
+                    var savedPaths = [];
+
+                    fs.mkdirSync(LISTS_DIR, { recursive: true });
+                    var localListPath = path.join(LISTS_DIR, fileName);
+                    fs.writeFileSync(localListPath, m3uText, 'utf8');
+                    savedPaths.push(localListPath);
+                    upsertCrclistEntry(path.join(LISTS_DIR, 'crclist.txt'), label, fileName);
+
+                    var usbDrives = detectUsbDrives();
+                    usbDrives.forEach(function (drv) {
+                        try {
+                            var usbRootFile = path.join(drv, fileName);
+                            fs.writeFileSync(usbRootFile, m3uText, 'utf8');
+                            savedPaths.push(usbRootFile);
+
+                            var usbListsDir = path.join(drv, 'lists');
+                            fs.mkdirSync(usbListsDir, { recursive: true });
+                            fs.writeFileSync(path.join(usbListsDir, fileName), m3uText, 'utf8');
+                            upsertCrclistEntry(path.join(usbListsDir, 'crclist.txt'), label, fileName);
+
+                            var usbOrsayLists = path.join(drv, 'OrsayIPTV', 'lists');
+                            if (fs.existsSync(path.join(drv, 'OrsayIPTV'))) {
+                                fs.mkdirSync(usbOrsayLists, { recursive: true });
+                                fs.writeFileSync(path.join(usbOrsayLists, fileName), m3uText, 'utf8');
+                                upsertCrclistEntry(path.join(usbOrsayLists, 'crclist.txt'), label, fileName);
+                            }
+                        } catch (uErr) {}
+                    });
+
+                    var pcIp = getPrimaryLanIp();
+                    var listUrl = 'http://' + pcIp + ':' + PORT + '/lists/' + encodeURIComponent(fileName);
+                    commandQueue.push({
+                        type: 'ADD_BOX',
+                        label: label,
+                        filename: fileName,
+                        badge: usbDrives.length > 0 ? 'USB' : 'TEL',
+                        url: listUrl,
+                        content: m3uText,
+                        openNow: !!body.openNow
+                    });
+
+                    console.log('[' + new Date().toLocaleTimeString() + '] M3U Yuklendi: ' + label + ' (' + chCount + ' kanal) -> USB: ' + (usbDrives.join(',') || 'yok'));
+                    sendJson(res, 200, {
+                        ok: true,
+                        label: label,
+                        filename: fileName,
+                        channelCount: chCount,
+                        usbSaved: usbDrives.length > 0,
+                        usbDrives: usbDrives,
+                        savedPaths: savedPaths,
+                        listUrl: listUrl
+                    });
+                }
+
+                if (rawContent) {
+                    finishSave(rawContent);
+                } else if (remoteUrl) {
+                    fetchRemoteText(remoteUrl, 0, function (err, txt) {
+                        if (err || !txt) {
+                            sendJson(res, 400, { ok: false, error: 'URL indirilemedi: ' + (err ? err.message : 'Bos icerik') });
+                            return;
+                        }
+                        finishSave(txt);
+                    });
+                } else {
+                    sendJson(res, 400, { ok: false, error: 'Dosya icerigi veya M3U URL girin.' });
+                }
+            });
             return;
         }
 

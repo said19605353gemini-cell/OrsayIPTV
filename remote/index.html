@@ -195,6 +195,22 @@
                 <div id="scanState" style="font-size:13px;color:#8da6c9;margin-top:8px;"></div>
                 <div id="lanResult" class="note"></div>
             </div>
+
+            <div class="card">
+                <h2>M3U LISTE YUKLE (USB + YENI KUTUCUK)</h2>
+                <div class="row" style="margin-bottom:8px;">
+                    <input id="upListName" type="text" placeholder="Kutucuk Adi (orn: Film Arsiv)" />
+                    <input id="upListFile" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl" style="flex:1;color:#d6e4f7;" />
+                </div>
+                <div class="row" style="margin-bottom:8px;">
+                    <input id="upListUrl" type="text" placeholder="veya M3U URL adresi (http://.../liste.m3u)" />
+                </div>
+                <div class="row">
+                    <button class="primary" onclick="uploadM3uList(false);">USB'ye Indir &amp; Kutucuk Ekle</button>
+                    <button onclick="uploadM3uList(true);">Yukle ve TV'de Hemen Ac</button>
+                </div>
+                <div id="uploadState" class="note" style="margin-top:8px;">Secilen .m3u dosyasi USB'ye kaydedilir ve TV'de yeni kare kutucuk olarak eklenir.</div>
+            </div>
         </div>
     </div>
 </div>
@@ -402,6 +418,51 @@ function upnpVol(ip, port, vol) {
 }
 function upnpMute(ip, port, muted) {
     fetch('/api/lan/upnp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ip:ip, port:port, action:'mute', muted:muted}) });
+}
+
+function uploadM3uList(openNow) {
+    var nameEl = document.getElementById('upListName');
+    var fileEl = document.getElementById('upListFile');
+    var urlEl = document.getElementById('upListUrl');
+    var stateEl = document.getElementById('uploadState');
+    var label = nameEl.value.trim();
+    var m3uUrl = urlEl.value.trim();
+    var file = fileEl.files && fileEl.files[0] ? fileEl.files[0] : null;
+
+    function sendPayload(payload) {
+        stateEl.innerHTML = 'Yukleniyor, USB ve TV guncelleniyor...';
+        fetch('/api/list/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (!res.ok) {
+                stateEl.innerHTML = 'Hata: ' + escapeHtml(res.error || 'Yuklenemedi');
+                return;
+            }
+            var usbMsg = res.usbSaved ? ('USB (' + escapeHtml(res.usbDrives.join(', ')) + ') kaydedildi') : 'PC lists/ kaydedildi (USB takili degil)';
+            stateEl.innerHTML = 'Tamam: <strong>' + escapeHtml(res.label) + '</strong> (' + res.channelCount + ' kanal) &bull; ' + usbMsg + ' &bull; TV kutucugu eklendi.';
+        }).catch(function () {
+            stateEl.innerHTML = 'Sunucuya baglanilamadi.';
+        });
+    }
+
+    if (file) {
+        var reader = new FileReader();
+        reader.onload = function () {
+            sendPayload({
+                name: label || file.name.replace(/\.(m3u8?|txt)$/i, ''),
+                filename: file.name,
+                content: String(reader.result || ''),
+                openNow: !!openNow
+            });
+        };
+        reader.readAsText(file);
+    } else if (m3uUrl) {
+        sendPayload({ name: label, url: m3uUrl, openNow: !!openNow });
+    } else {
+        alert('Bir .m3u dosyasi secin veya M3U URL girin.');
+    }
 }
 
 setInterval(refreshStatus, 1500);

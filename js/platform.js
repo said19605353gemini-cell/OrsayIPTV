@@ -307,6 +307,42 @@ window.OrsayIPTV.Platform = (function () {
         return false;
     }
 
+    function writeUsbM3u(filename, content) {
+        if (!filename || !content || typeof FileSystem === 'undefined') {
+            return '';
+        }
+        var safeName = String(filename).replace(/[^A-Za-z0-9._-]/g, '_');
+        if (safeName.toLowerCase().indexOf('.m3u') === -1) {
+            safeName += '.m3u';
+        }
+        var dirs = ['/dtv/usb/sda1', '/dtv/usb/sda', '/dtv/usb/sdb1', '/dtv/usb/sdc1'];
+        var fs = null;
+        try {
+            fs = new FileSystem();
+        } catch (e) {
+            return '';
+        }
+        var i;
+        for (i = 0; i < dirs.length; i++) {
+            try {
+                if (typeof fs.openFile === 'function') {
+                    var fullPath = dirs[i] + '/' + safeName;
+                    var fp = fs.openFile(fullPath, 'w');
+                    if (fp) {
+                        fp.writeAll(content);
+                        if (typeof fs.closeFile === 'function') {
+                            try { fs.closeFile(fp); } catch (ce) {}
+                        } else if (typeof fs.closeCommonFile === 'function') {
+                            try { fs.closeCommonFile(fp); } catch (ce2) {}
+                        }
+                        return fullPath;
+                    }
+                }
+            } catch (err) {}
+        }
+        return '';
+    }
+
     return {
         init: init,
         isOrsayEnv: function () { return isOrsay; },
@@ -317,6 +353,7 @@ window.OrsayIPTV.Platform = (function () {
         sendExitEvent: sendExitEvent,
         saveData: saveData,
         loadData: loadData,
+        writeUsbM3u: writeUsbM3u,
         getVolume: getVolume,
         setVolume: setVolume,
         getMute: getMute,
