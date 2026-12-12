@@ -2,4 +2,5 @@
 Thumbs.db
 *.zip
 widgetlist.xml
+dist_sync/
 tmp/

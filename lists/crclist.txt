@@ -1,15 +1,9 @@
-# OrsayIPTV Dinamik M3U Listesi (crclist.txt)
-# USB icindeki lists/ klasorune veya GitHub'a eklediginiz her .m3u dosyasi
-# uygulama acildiginda ustte ayri bir KARE KUTUCUK olarak gorunur.
-#
-# Yeni .m3u dosyasi attiktan sonra "usb_listeleri_tara.bat" dosyasina cift tiklayarak
-# bu dosyayi otomatik guncelleyebilirsiniz.
-
-Tum Kanallar|Tum_Kanallar_113.m3u
-Ulusal TV|Ulusal_TV.m3u
-Haber TV|Haber_TV.m3u
-Spor TV|Spor_TV.m3u
+# OrsayIPTV Otomatik Taranan M3U Listeleri (usb_listeleri_tara.bat)
 Belgesel Cocuk|Belgesel_Cocuk.m3u
+Haber TV|Haber_TV.m3u
 Muzik Eglence|Muzik_Eglence.m3u
+Spor TV|Spor_TV.m3u
+Tum Kanallar 113|Tum_Kanallar_113.m3u
+Ulusal TV|Ulusal_TV.m3u
 Yerel Genel|Yerel_Genel.m3u
 Kick + Twitch|http://tr-tv.merihfiliz.workers.dev/tr-tv.m3u

@@ -173,18 +173,27 @@
                 <div class="row">
                     <button class="primary" onclick="playCustomUrl(false);">TV'de On Izleme Ac</button>
                     <button onclick="playCustomUrl(true);">TV'de Tam Ekran Ac</button>
+                    <button onclick="dlnaPlayCustom();">DLNA ile Direkt TV'ye At</button>
                 </div>
             </div>
 
             <div class="card">
-                <h2>AGDAKI SAMSUNG TV KESFI (LAN / UPnP)</h2>
+                <h2>DONANIM TV KONTROLU (UPnP / 192.168.1.9)</h2>
                 <div class="row" style="margin-bottom:10px;">
-                    <button onclick="scanLan();">Agdaki TV'yi Tara</button>
-                    <span id="scanState" style="font-size:13px;color:#8da6c9;"></span>
+                    <input id="tvIpInput" type="text" value="192.168.1.9" style="max-width:155px;" />
+                    <button class="primary" onclick="queryTvUpnp();">TV Durumunu Oku</button>
+                    <button onclick="scanLan();">Agi Tara</button>
                 </div>
-                <div id="lanResult" class="note">
-                    Ayni Wi-Fi/modemdeki Samsung TV'yi (Port 8000 / 7676 / 9197) tarar. Bulunursa UPnP uzerinden ses/sessiz kontrolu yapabilirsiniz.
+                <div id="tvHwInfo" class="note" style="margin-bottom:10px;">TV bilgisi okunmadi.</div>
+                <div class="vol-bar" style="margin-top:4px;">
+                    <button onclick="upnpVolStep(-3);">UPnP Ses -</button>
+                    <input id="upnpVolSlider" type="range" min="0" max="100" value="20" onchange="upnpVol(getTvIp(), 7676, parseInt(this.value,10));" />
+                    <button onclick="upnpVolStep(3);">UPnP Ses +</button>
+                    <button onclick="upnpMute(getTvIp(), 7676, true);">Sessiz</button>
+                    <button onclick="upnpMute(getTvIp(), 7676, false);">Sesi Ac</button>
                 </div>
+                <div id="scanState" style="font-size:13px;color:#8da6c9;margin-top:8px;"></div>
+                <div id="lanResult" class="note"></div>
             </div>
         </div>
     </div>
@@ -349,8 +358,47 @@ function scanLan() {
     });
 }
 
+function getTvIp() {
+    return document.getElementById('tvIpInput').value.trim() || '192.168.1.9';
+}
+
+function queryTvUpnp() {
+    var ip = getTvIp();
+    fetch('/api/lan/tvinfo?ip=' + encodeURIComponent(ip)).then(function (r) { return r.json(); }).then(function (info) {
+        if (!info.ok) {
+            document.getElementById('tvHwInfo').innerHTML = 'TV (' + escapeHtml(ip) + ') yanit vermiyor (kapali veya farkli ag).';
+            return;
+        }
+        var txt = '<strong>' + escapeHtml(info.friendlyName || 'Samsung TV') + '</strong> (' + escapeHtml(info.modelName || 'H-Serisi') + ')';
+        if (info.upnpVolume >= 0) {
+            txt += ' &bull; Ses: <strong>' + info.upnpVolume + '</strong>';
+            document.getElementById('upnpVolSlider').value = info.upnpVolume;
+        }
+        document.getElementById('tvHwInfo').innerHTML = txt;
+    }).catch(function () {});
+}
+
+function upnpVolStep(delta) {
+    var s = document.getElementById('upnpVolSlider');
+    var v = Math.max(0, Math.min(100, parseInt(s.value || '20', 10) + delta));
+    s.value = v;
+    upnpVol(getTvIp(), 7676, v);
+}
+
+function dlnaPlayCustom() {
+    var u = document.getElementById('customUrl').value.trim();
+    if (!u) { alert('Yayin adresi girin.'); return; }
+    fetch('/api/lan/dlna-play', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ip: getTvIp(), url: u })
+    }).then(function (r) { return r.json(); }).then(function (res) {
+        if (!res.ok) { alert('DLNA hatasi: ' + (res.error || 'Bilinmeyen hata')); }
+    }).catch(function () {});
+}
+
 function upnpVol(ip, port, vol) {
-    fetch('/api/lan/upnp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ip:ip, port:port, action:'volume', volume:vol}) });
+    fetch('/api/lan/upnp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ip:ip, port:port, action:'volume', volume:vol}) }).then(function () { setTimeout(queryTvUpnp, 300); });
 }
 function upnpMute(ip, port, muted) {
     fetch('/api/lan/upnp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ip:ip, port:port, action:'mute', muted:muted}) });
@@ -358,6 +406,7 @@ function upnpMute(ip, port, muted) {
 
 setInterval(refreshStatus, 1500);
 refreshStatus();
+queryTvUpnp();
 </script>
 </body>
 </html>

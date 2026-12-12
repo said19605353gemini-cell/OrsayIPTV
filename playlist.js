@@ -8,8 +8,8 @@
 window.ORSAY_IPTV_CONFIG = {
     defaultMode: 'demo',
     qualityMode: 'balanced',
-    /* Uzaktan kumanda icin PC'de kumandayi_baslat.bat acip kendi PC IP adresinizi yazabilirsiniz (orn: 'http://192.168.1.35:8787') */
-    remoteServerUrl: '',
+    /* Uzaktan kumanda icin PC'de kumandayi_baslat.bat acip kendi PC IP adresinizi yazabilirsiniz */
+    remoteServerUrl: 'http://192.168.1.6:8787',
     crclistUrl: 'https://raw.githubusercontent.com/said19605353gemini-cell/OrsayIPTV/main/lists/crclist.txt',
     localCrclistUrl: 'lists/crclist.txt',
     presetKickUrl: 'http://tr-tv.merihfiliz.workers.dev/tr-tv.m3u',
