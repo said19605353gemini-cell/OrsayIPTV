@@ -186,14 +186,19 @@ OrsayIPTV/
 │   ├── Muzik_Eglence.m3u
 │   └── Yerel_Genel.m3u
 ├── usb_listeleri_tara.bat # USB/lists içindeki yeni .m3u dosyalarını tarar
+├── kumandayi_baslat.bat   # PC/Telefon Web Kumanda & Yayın Aynasını başlatır
+├── remote/
+│   ├── tv_kumanda.js   # Node.js Web Kumanda + SSDP/UPnP + HLS Proxy sunucusu
+│   └── index.html      # PC ve telefon uyumlu sanal kumanda + canlı yayın aynası
 ├── js/
-│   ├── platform.js     # Orsay TVKeyValue / PC klavye haritası ve FileSystem kayıt
+│   ├── platform.js     # Orsay TVKeyValue / Audio / FileSystem soyutlaması
 │   ├── player.js       # SEF Player (0.75 koordinat ölçekleme, |COMPONENT=HLS) & HTML5
 │   ├── m3u.js          # Parçalı (chunked) M3U / M3U8 ayrıştırıcı
 │   ├── crclist.js      # GitHub / yerel crclist.txt okuyucu
 │   ├── xtream.js       # Xtream Codes player_api.php istemcisi
 │   ├── osk.js          # Kumanda yön tuşlu Türkçe ekran klavyesi
-│   └── app.js          # Sanal liste, favoriler, arama, tam ekran OSD kontrolcüsü
+│   ├── remote.js       # TV <-> Web Kumanda kalp atışı & komut köprüsü
+│   └── app.js          # Kutucuklar, sanal liste, favoriler, arama, tam ekran OSD kontrolcüsü
 └── images/             # Samsung Smart Hub ikonları (106x87, 115x95, 85x70, 95x78)
 ```
 
@@ -211,6 +216,23 @@ OrsayIPTV/
    - 2014 H-Serisi donanımı 1080p/720p H.264 + AAC akışlar için tasarlanmıştır (1440p@50fps, H.265/HEVC veya bazı çoklu ses izli yayınlarda takılabilir).
    - Uygulama içinden **Mavi (D) → HLS Kalite Limiti** ayarını **`Dusuk Ag (480p - En Az Donma)`** yapın.
    - Xtream kullanıyorsanız Ayarlardan yayın formatını `.m3u8` ile `.ts` arasında değiştirerek deneyin.
+
+---
+
+## 6. PC / Telefondan Uzaktan Kontrol ve Canlı Yayın Aynası
+
+TV açıkken ve `OrsayIPTV` uygulaması çalışırken bilgisayardan veya telefondan TV'yi kontrol edebilir, çalan kanalı görebilir ve aynı yayını tarayıcıdan izleyebilirsiniz:
+
+1. Bilgisayarda [`kumandayi_baslat.bat`](kumandayi_baslat.bat) dosyasına çift tıklayın (veya terminalde `node remote/tv_kumanda.js` çalıştırın).
+2. Konsolda görünen yerel adresinizi (ör. `http://192.168.1.35:8787`) TV'de **Mavi (D) → Ucretsiz TV → Uzaktan Kumanda Sunucusu** alanına girin (veya [`playlist.js`](playlist.js) içindeki `remoteServerUrl` satırına yazın).
+3. PC veya telefon tarayıcısından `http://192.168.1.35:8787` adresini açın:
+   - **Sanal Kumanda:** Yön tuşları, `OK`, `Geri`, `Tam Ekran`, `Kutucuklar`, kanal seçimi, kutucuk açma, özel URL gönderme ve TV ses (`0–100` / `Sessiz`) kontrolü.
+   - **Tarayıcı Yayın Aynası:** TV'de çalan canlı `.m3u8` yayınını tarayıcı içinde dahili proxy üzerinden oynatır.
+   - **LAN TV Keşfi:** Aynı ağdaki Samsung TV'yi SSDP/UPnP ile tarar.
+
+> **2014 H-Serisi Donanım Sınırı (Önemli):**
+> - Samsung 2014 Orsay yazılımları root (`SamyGO`) veya harici HDMI Capture kartı olmadan TV'nin ham HDMI/ekran görüntüsünü ağdan dışarı vermez; bu nedenle tarayıcıda görülen görüntü, TV'nin oynattığı canlı IPTV akışının aynalanmasıdır.
+> - Ayrıca 2014 H-Serisi TV'ler kapalı (standby) konumdayken Wi-Fi ağ kartını uykuya aldığı için ağ üzerinden uzaktan güç açma (Wake-on-LAN) çoğu durumda desteklenmez; TV açıkken kontrol ve kapatma yapılabilir.
 
 ---
 

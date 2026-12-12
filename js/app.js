@@ -47,6 +47,7 @@ window.OrsayIPTV.App = (function () {
         settings: {
             mode: 'demo',
             qualityMode: 'balanced',
+            remoteUrl: '',
             m3uUrl: '',
             xtHost: '',
             xtUser: '',
@@ -150,6 +151,7 @@ window.OrsayIPTV.App = (function () {
             state.settings = {
                 mode: saved.settings.mode || 'demo',
                 qualityMode: saved.settings.qualityMode || pre.qualityMode || 'balanced',
+                remoteUrl: (typeof saved.settings.remoteUrl === 'string') ? saved.settings.remoteUrl : (pre.remoteServerUrl || ''),
                 m3uUrl: saved.settings.m3uUrl || '',
                 xtHost: saved.settings.xtHost || '',
                 xtUser: saved.settings.xtUser || '',
@@ -164,6 +166,7 @@ window.OrsayIPTV.App = (function () {
             state.settings = {
                 mode: pre.defaultMode || 'demo',
                 qualityMode: pre.qualityMode || 'balanced',
+                remoteUrl: pre.remoteServerUrl || '',
                 m3uUrl: pre.m3uUrl || '',
                 xtHost: xt.host || '',
                 xtUser: xt.username || '',
@@ -1129,6 +1132,7 @@ window.OrsayIPTV.App = (function () {
             tab: targetTab,
             mode: curMode,
             qualityMode: state.settings.qualityMode || 'balanced',
+            remoteUrl: state.settings.remoteUrl || '',
             m3uUrl: state.settings.m3uUrl,
             xtHost: state.settings.xtHost,
             xtUser: state.settings.xtUser,
@@ -1225,7 +1229,7 @@ window.OrsayIPTV.App = (function () {
         if (t === 'm3u') { return 3; }     /* 0: Tabs, 1: m3uUrl, 2: quality, 3: Actions */
         if (t === 'xtream') { return 5; }  /* 0: Tabs, 1: host, 2: user, 3: pass, 4: format, 5: Actions */
         if (t === 'manual') { return 4; }  /* 0: Tabs, 1: name, 2: group, 3: url, 4: Actions */
-        return 2;                          /* 0: Tabs, 1: quality, 2: Actions */
+        return 3;                          /* 0: Tabs, 1: quality, 2: remoteUrl, 3: Actions */
     }
 
     function selectSettingsTab(tabIdx) {
@@ -1286,6 +1290,8 @@ window.OrsayIPTV.App = (function () {
         } else if (t === 'demo') {
             document.getElementById('fieldDemoQuality').className = 'settings-field' + (row === 1 ? ' is-focused' : '');
             document.getElementById('valDemoQuality').innerHTML = qualityLabel(ed.qualityMode);
+            document.getElementById('fieldDemoRemote').className = 'settings-field' + (row === 2 ? ' is-focused' : '');
+            document.getElementById('valDemoRemote').innerHTML = ed.remoteUrl ? escapeHtml(ed.remoteUrl) : '(Kapali - Ornek: http://192.168.1.35:8787)';
         } else if (t === 'manual') {
             var md = state.manualDraft;
             document.getElementById('fieldManName').className = 'settings-field' + (row === 1 ? ' is-focused' : '');
@@ -1442,6 +1448,7 @@ window.OrsayIPTV.App = (function () {
                             state.settings = {
                                 mode: ed.mode,
                                 qualityMode: ed.qualityMode,
+                                remoteUrl: ed.remoteUrl,
                                 m3uUrl: ed.m3uUrl,
                                 xtHost: ed.xtHost,
                                 xtUser: ed.xtUser,
@@ -1452,6 +1459,9 @@ window.OrsayIPTV.App = (function () {
                                 activeTileLabel: ''
                             };
                             window.OrsayIPTV.Player.setQualityMode(state.settings.qualityMode);
+                            if (window.OrsayIPTV.Remote) {
+                                window.OrsayIPTV.Remote.setServerUrl(state.settings.remoteUrl);
+                            }
                             persistState();
                             closeSettingsModal();
                             openPlayerScreen();
@@ -1486,6 +1496,8 @@ window.OrsayIPTV.App = (function () {
                     if (state.settingsFocusRow === 1) {
                         ed.qualityMode = nextQualityMode(ed.qualityMode);
                         renderSettingsModal();
+                    } else if (state.settingsFocusRow === 2) {
+                        openOskField('Uzaktan Kumanda Sunucusu (http://PC_IP:8787)', ed.remoteUrl || 'http://', function (v) { ed.remoteUrl = v; });
                     }
                 } else if (ed.tab === 'manual') {
                     if (state.settingsFocusRow === 1) {
@@ -1916,10 +1928,175 @@ window.OrsayIPTV.App = (function () {
         return processKeyEvent(e);
     }
 
+    function dispatchAction(action) {
+        if (window.OrsayIPTV.OSK.isOpen()) {
+            window.OrsayIPTV.OSK.handleAction(action, null);
+            return;
+        }
+        if (state.modal === 'settings') {
+            handleSettingsAction(action);
+            return;
+        }
+        if (state.modal === 'confirm') {
+            handleConfirmAction(action);
+            return;
+        }
+        if (state.fullscreen) {
+            handleFullscreenAction(action);
+        } else if (state.screen === 'home') {
+            handleHomeAction(action);
+        } else {
+            handleMenuAction(action);
+        }
+    }
+
+    function getRemoteSnapshot() {
+        var tilesOut = [];
+        var i;
+        var t;
+        for (i = 0; i < state.sourceTiles.length; i++) {
+            t = state.sourceTiles[i];
+            if (t.kind === 'demo' || t.kind === 'crclist') {
+                tilesOut.push({
+                    idx: i,
+                    id: t.id,
+                    badge: t.badge,
+                    label: t.label
+                });
+            }
+        }
+
+        var chOut = [];
+        var limit = Math.min(state.filteredChannels.length, 250);
+        var ch;
+        for (i = 0; i < limit; i++) {
+            ch = state.filteredChannels[i];
+            chOut.push({
+                idx: i,
+                name: ch.name,
+                group: ch.group || 'Genel'
+            });
+        }
+
+        var platform = window.OrsayIPTV.Platform;
+        return {
+            screen: state.screen,
+            fullscreen: state.fullscreen,
+            activeTileId: state.activeTileId,
+            activeTileLabel: state.settings.activeTileLabel || (state.settings.mode === 'demo' ? 'TR TV' : state.settings.mode),
+            activeCatId: state.activeCatId,
+            totalChannels: state.filteredChannels.length,
+            playingChannel: state.playingChannel ? {
+                name: state.playingChannel.name,
+                group: state.playingChannel.group || 'Genel',
+                url: state.playingChannel.url
+            } : null,
+            playerState: state.playerState,
+            playerMessage: state.playerMessage,
+            aspect: window.OrsayIPTV.Player.getAspect(),
+            volume: platform ? platform.getVolume() : -1,
+            muted: platform ? platform.getMute() : false,
+            tiles: tilesOut,
+            channels: chOut
+        };
+    }
+
+    function executeRemoteCommand(cmd) {
+        if (!cmd || !cmd.type) {
+            return;
+        }
+        var platform = window.OrsayIPTV.Platform;
+        switch (cmd.type) {
+            case 'KEY':
+                if (cmd.action) {
+                    dispatchAction(cmd.action);
+                }
+                break;
+            case 'OPEN_TILE':
+                if (typeof cmd.index === 'number') {
+                    activateSourceTile(cmd.index);
+                }
+                break;
+            case 'PLAY_CHANNEL':
+                if (typeof cmd.index === 'number' && state.filteredChannels[cmd.index]) {
+                    openPlayerScreen();
+                    state.chanIndex = cmd.index;
+                    ensureChanScroll();
+                    state.focusArea = 'channels';
+                    renderCategories();
+                    renderChannels();
+                    playChannel(state.filteredChannels[cmd.index]);
+                    if (cmd.fullscreen) {
+                        enterFullscreen();
+                    }
+                }
+                break;
+            case 'PLAY_URL':
+                if (cmd.url) {
+                    openPlayerScreen();
+                    playChannel({
+                        id: 'remote_' + (new Date().getTime()),
+                        name: trimStr(cmd.name) || 'Uzaktan Yayin',
+                        group: 'Uzaktan',
+                        url: trimStr(cmd.url),
+                        logo: ''
+                    });
+                    if (cmd.fullscreen) {
+                        enterFullscreen();
+                    }
+                }
+                break;
+            case 'HOME':
+                openHomeGrid();
+                break;
+            case 'FULLSCREEN':
+                if (state.playingChannel) {
+                    if (state.fullscreen) { exitFullscreen(); }
+                    else { enterFullscreen(); }
+                }
+                break;
+            case 'VOL_SET':
+                if (platform && typeof cmd.value === 'number') {
+                    platform.setVolume(cmd.value);
+                    showToast('Ses: ' + cmd.value, 1400);
+                }
+                break;
+            case 'VOL_DELTA':
+                if (platform && typeof cmd.delta === 'number') {
+                    var curV = platform.getVolume();
+                    if (curV < 0) { curV = 20; }
+                    var nextV = platform.setVolume(curV + cmd.delta);
+                    if (nextV >= 0) {
+                        showToast('Ses: ' + nextV, 1400);
+                    }
+                }
+                break;
+            case 'MUTE_TOGGLE':
+                if (platform) {
+                    var nextM = !platform.getMute();
+                    platform.setMute(nextM);
+                    showToast(nextM ? 'Sessiz acik' : 'Ses acildi', 1400);
+                }
+                break;
+            case 'EXIT_TV':
+                destroy();
+                if (platform) { platform.sendExitEvent(); }
+                break;
+            default:
+                break;
+        }
+        if (window.OrsayIPTV.Remote) {
+            window.OrsayIPTV.Remote.triggerSync();
+        }
+    }
+
     function init() {
         buildVirtualDomSlots();
         window.OrsayIPTV.Platform.init();
         window.OrsayIPTV.Player.init(onPlayerStatus);
+        if (window.OrsayIPTV.Remote) {
+            window.OrsayIPTV.Remote.init(getRemoteSnapshot, executeRemoteCommand);
+        }
 
         loadInitialConfig();
         updateClock();
@@ -1936,6 +2113,9 @@ window.OrsayIPTV.App = (function () {
         renderPlayerOverlays();
         openHomeGrid();
         loadCrcList(false);
+        if (window.OrsayIPTV.Remote && state.settings.remoteUrl) {
+            window.OrsayIPTV.Remote.setServerUrl(state.settings.remoteUrl);
+        }
         window.OrsayIPTV.Platform.focusAnchor();
     }
 
@@ -1944,6 +2124,7 @@ window.OrsayIPTV.App = (function () {
         if (osdTimer) { clearTimeout(osdTimer); }
         if (numTimer) { clearTimeout(numTimer); }
         if (toastTimer) { clearTimeout(toastTimer); }
+        if (window.OrsayIPTV.Remote) { window.OrsayIPTV.Remote.destroy(); }
         window.OrsayIPTV.Player.destroy();
     }
 
@@ -1953,6 +2134,7 @@ window.OrsayIPTV.App = (function () {
         onAnchorKeyDown: onAnchorKeyDown,
         onSourceTileClick: onSourceTileClick,
         onHomeTileClick: onHomeTileClick,
-        openHomeGrid: openHomeGrid
+        openHomeGrid: openHomeGrid,
+        executeRemoteCommand: executeRemoteCommand
     };
 })();

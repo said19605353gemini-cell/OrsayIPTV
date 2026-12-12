@@ -256,6 +256,57 @@ window.OrsayIPTV.Platform = (function () {
         }
     }
 
+    function getAudioObj() {
+        return document.getElementById('pluginAudio');
+    }
+
+    function getVolume() {
+        var el = getAudioObj();
+        if (el && typeof el.GetVolume === 'function') {
+            try {
+                var v = parseInt(el.GetVolume(), 10);
+                if (!isNaN(v)) { return v; }
+            } catch (e) {}
+        }
+        return -1;
+    }
+
+    function setVolume(vol) {
+        var v = parseInt(vol, 10);
+        if (isNaN(v)) { return -1; }
+        if (v < 0) { v = 0; }
+        if (v > 100) { v = 100; }
+        var el = getAudioObj();
+        if (el && typeof el.SetVolume === 'function') {
+            try {
+                el.SetVolume(v);
+                return v;
+            } catch (e) {}
+        }
+        return -1;
+    }
+
+    function setMute(muted) {
+        var el = getAudioObj();
+        if (el && typeof el.SetSystemMute === 'function') {
+            try {
+                el.SetSystemMute(!!muted);
+                return true;
+            } catch (e) {}
+        }
+        return false;
+    }
+
+    function getMute() {
+        var el = getAudioObj();
+        if (el && typeof el.GetSystemMute === 'function') {
+            try {
+                return !!el.GetSystemMute();
+            } catch (e) {}
+        }
+        return false;
+    }
+
     return {
         init: init,
         isOrsayEnv: function () { return isOrsay; },
@@ -265,6 +316,10 @@ window.OrsayIPTV.Platform = (function () {
         sendReturnEvent: sendReturnEvent,
         sendExitEvent: sendExitEvent,
         saveData: saveData,
-        loadData: loadData
+        loadData: loadData,
+        getVolume: getVolume,
+        setVolume: setVolume,
+        getMute: getMute,
+        setMute: setMute
     };
 })();

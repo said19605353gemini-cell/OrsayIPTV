@@ -18,6 +18,7 @@
     <object id="pluginPlayer" border="0" classid="clsid:SAMSUNG-INFOLINK-PLAYER" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
     <object id="pluginObjectNNavi" border="0" classid="clsid:SAMSUNG-INFOLINK-NNAVI" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
     <object id="pluginObjectTVMW" border="0" classid="clsid:SAMSUNG-INFOLINK-TVMW" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+    <object id="pluginAudio" border="0" classid="clsid:SAMSUNG-INFOLINK-AUDIO" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
 
     <!-- TV Kumanda Odak Yakalayici -->
     <a id="anchor" href="javascript:void(0);" onkeydown="return OrsayIPTV.App.onAnchorKeyDown(event);"></a>
@@ -233,8 +234,12 @@
                         <div class="field-label">HLS Kalite Limiti (Donmayi onlemek icin OK ile degistir)</div>
                         <div id="valDemoQuality" class="field-value">Dengeli 720p (Onerilen)</div>
                     </div>
+                    <div id="fieldDemoRemote" class="settings-field">
+                        <div class="field-label">Uzaktan Kumanda Sunucusu (PC/Telefon Kontrol - OK ile girin)</div>
+                        <div id="valDemoRemote" class="field-value">(Kapali - Ornek: http://192.168.1.35:8787)</div>
+                    </div>
                     <div class="settings-hint">
-                        Bu mod, 2014 Samsung Orsay TV uyumlu <strong>http://</strong> tabanli dahili ucretsiz resmi Turk TV kanallarini (TRT, ATV, Kanal D, Star, NOW, TV8 vb.) yukler.
+                        Ipucu: PC'de <strong>kumandayi_baslat.bat</strong> calistirip adresini buraya girerek TV'yi telefon/PC'den kontrol edebilirsiniz.
                     </div>
                 </div>
 
@@ -302,6 +307,7 @@
     <script type="text/javascript" src="js/crclist.js"></script>
     <script type="text/javascript" src="js/xtream.js"></script>
     <script type="text/javascript" src="js/osk.js"></script>
+    <script type="text/javascript" src="js/remote.js"></script>
     <script type="text/javascript" src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orsay IPTV — Uzaktan Kumanda &amp; Ayna</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #0b111e;
+            color: #eef3fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            padding: 16px;
+        }
+        .wrap { max-width: 1180px; margin: 0 auto; }
+        .topbar {
+            display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+            background: #111a2e; border: 1px solid #223456; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+        .badge { background: #00a8e8; color: #05111f; padding: 3px 9px; border-radius: 5px; font-size: 13px; }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;
+            background: #2b151a; border: 1px solid #8f2d38; color: #ff9ea6;
+        }
+        .status-pill.online { background: #102e24; border-color: #269c6d; color: #6ef0b4; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+        .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+        @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+        .card {
+            background: #111a2e; border: 1px solid #223456; border-radius: 10px; padding: 16px;
+        }
+        .card h2 { font-size: 15px; color: #7ac9ff; margin-bottom: 12px; letter-spacing: 0.4px; }
+        .mirror-box {
+            position: relative; background: #050912; border: 1px solid #233759; border-radius: 8px;
+            overflow: hidden; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px;
+        }
+        video { width: 100%; height: 100%; background: #000; display: none; }
+        .mirror-placeholder { text-align: center; padding: 18px; color: #8da6c9; font-size: 14px; line-height: 1.6; }
+        .now-playing {
+            background: #0c1424; border: 1px solid #1e2f4f; border-radius: 8px; padding: 12px; margin-bottom: 12px;
+        }
+        .np-title { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .np-meta { font-size: 13px; color: #8da6c9; }
+        .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        button {
+            background: #182742; color: #eef3fa; border: 1px solid #2e4873; border-radius: 7px;
+            padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+        }
+        button:hover { background: #203559; border-color: #00b4d8; }
+        button.primary { background: #006da6; border-color: #00c2ff; color: #fff; }
+        button.danger { background: #5e1d25; border-color: #b03644; }
+        button.active { background: #005b8a; border-color: #00e1ff; color: #fff; }
+        .dpad {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 12px auto;
+        }
+        .dpad button { height: 50px; font-size: 15px; }
+        .dpad .ok { background: #006da6; border-color: #00d4ff; font-size: 16px; }
+        .vol-bar { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+        .vol-bar input[type="range"] { flex: 1; }
+        input[type="text"] {
+            flex: 1; min-width: 180px; background: #0a101d; border: 1px solid #2b4269; border-radius: 7px;
+            padding: 10px 12px; color: #fff; font-size: 14px;
+        }
+        .tiles-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 8px; margin-bottom: 14px;
+        }
+        .tile-btn {
+            padding: 10px 8px; text-align: center; font-size: 13px; border-radius: 7px;
+        }
+        .tile-btn small { display: block; font-size: 11px; color: #7ac9ff; margin-bottom: 3px; }
+        .chan-list {
+            max-height: 290px; overflow-y: auto; border: 1px solid #1e2f4f; border-radius: 8px; background: #0b1220;
+        }
+        .chan-item {
+            display: flex; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid #162238;
+            cursor: pointer; font-size: 14px;
+        }
+        .chan-item:hover { background: #162947; }
+        .chan-item.playing { background: #14364a; color: #6ef0b4; font-weight: 700; }
+        .chan-grp { font-size: 12px; color: #7f97b8; }
+        .note { font-size: 12px; color: #7f97b8; margin-top: 8px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="topbar">
+        <div class="brand">
+            <span class="badge">IPTV</span>
+            <span>Orsay TV Uzaktan Kumanda &amp; Ayna</span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span id="serverUrls" style="font-size:12px;color:#8da6c9;"></span>
+            <span id="tvPill" class="status-pill"><span class="dot"></span><span id="tvPillText">TV Bagli Degil</span></span>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- SOL: CANLI YAYIN AYNASI + KUTUCUKLAR + KANALLAR -->
+        <div class="card">
+            <h2>CANLI DURUM &amp; TARAYICI AYNASI</h2>
+            <div class="mirror-box">
+                <video id="mirrorVideo" controls playsinline></video>
+                <div id="mirrorPlaceholder" class="mirror-placeholder">
+                    TV'de bir kanal oynatildiginda buradan <strong>"Yayini Tarayicida Izle"</strong> butonuyla ayni yayini PC/telefondan gorebilirsiniz.<br/>
+                    <span style="font-size:12px;color:#667d9e;">(Not: 2014 Samsung TV donanimi HDMI/ekran goruntusunu ham video olarak disari vermedigi icin canli IPTV akisi tarayicida aynalanir.)</span>
+                </div>
+            </div>
+
+            <div class="now-playing">
+                <div id="npTitle" class="np-title">TV'den veri bekleniyor...</div>
+                <div id="npMeta" class="np-meta">Ekran: - | Durum: -</div>
+            </div>
+
+            <div class="row" style="margin-bottom:14px;">
+                <button id="btnMirrorToggle" class="primary" onclick="toggleMirror();">Yayini Tarayicida Izle</button>
+                <button onclick="sendCmd({type:'FULLSCREEN'});">TV Tam Ekran</button>
+                <button onclick="sendCmd({type:'HOME'});">Kutucuklar Ekrani</button>
+                <button class="danger" onclick="sendCmd({type:'KEY',action:'STOP'});">Yayini Durdur</button>
+            </div>
+
+            <h2>KUTUCUKLAR (M3U LISTELERI)</h2>
+            <div id="tilesGrid" class="tiles-grid"></div>
+
+            <h2>KANALLAR (<span id="chanCount">0</span>)</h2>
+            <div class="row" style="margin-bottom:8px;">
+                <input id="chanSearch" type="text" placeholder="Kanal ara..." oninput="renderChannels();" />
+            </div>
+            <div id="chanList" class="chan-list"></div>
+        </div>
+
+        <!-- SAG: SANAL KUMANDA + SES + URL GONDER + LAN KESIF -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="card">
+                <h2>SANAL TV KUMANDASI</h2>
+                <div class="dpad">
+                    <button onclick="sendKey('RETURN');">Geri</button>
+                    <button onclick="sendKey('UP');">&#9650;</button>
+                    <button onclick="sendKey('INFO');">Butonlar</button>
+                    <button onclick="sendKey('LEFT');">&#9664;</button>
+                    <button class="ok" onclick="sendKey('ENTER');">OK</button>
+                    <button onclick="sendKey('RIGHT');">&#9654;</button>
+                    <button onclick="sendKey('YELLOW');">&#9733; Fav</button>
+                    <button onclick="sendKey('DOWN');">&#9660;</button>
+                    <button onclick="sendKey('GREEN');">Yenile</button>
+                </div>
+
+                <div class="row" style="justify-content:center;margin-top:8px;">
+                    <button onclick="sendKey('CH_UP');">CH +</button>
+                    <button onclick="sendKey('CH_DOWN');">CH -</button>
+                    <button onclick="sendKey('PLAY');">Play</button>
+                    <button class="danger" onclick="if(confirm('TV uygulamasindan cikilsin mi?')) sendCmd({type:'EXIT_TV'});">Uygulamadan Cik</button>
+                </div>
+
+                <div class="vol-bar">
+                    <button onclick="sendCmd({type:'VOL_DELTA',delta:-5});">Ses -</button>
+                    <input id="volSlider" type="range" min="0" max="100" value="20" onchange="sendCmd({type:'VOL_SET',value:parseInt(this.value,10)});" />
+                    <button onclick="sendCmd({type:'VOL_DELTA',delta:5});">Ses +</button>
+                    <button onclick="sendCmd({type:'MUTE_TOGGLE'});">Sessiz</button>
+                </div>
+                <div id="volLabel" class="note">TV Sesi: -</div>
+            </div>
+
+            <div class="card">
+                <h2>TV'YE ANINDA YAYIN GONDER</h2>
+                <div class="row" style="margin-bottom:8px;">
+                    <input id="customName" type="text" placeholder="Kanal adi (istege bagli)" style="max-width:170px;" />
+                    <input id="customUrl" type="text" placeholder="http://... (.m3u8 veya .ts)" />
+                </div>
+                <div class="row">
+                    <button class="primary" onclick="playCustomUrl(false);">TV'de On Izleme Ac</button>
+                    <button onclick="playCustomUrl(true);">TV'de Tam Ekran Ac</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>AGDAKI SAMSUNG TV KESFI (LAN / UPnP)</h2>
+                <div class="row" style="margin-bottom:10px;">
+                    <button onclick="scanLan();">Agdaki TV'yi Tara</button>
+                    <span id="scanState" style="font-size:13px;color:#8da6c9;"></span>
+                </div>
+                <div id="lanResult" class="note">
+                    Ayni Wi-Fi/modemdeki Samsung TV'yi (Port 8000 / 7676 / 9197) tarar. Bulunursa UPnP uzerinden ses/sessiz kontrolu yapabilirsiniz.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+var lastStatus = null;
+var mirrorOn = false;
+var hlsInst = null;
+var currentMirrorUrl = '';
+
+function sendCmd(obj) {
+    fetch('/api/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(obj)
+    }).catch(function () {});
+}
+
+function sendKey(action) {
+    sendCmd({ type: 'KEY', action: action });
+}
+
+function playCustomUrl(fs) {
+    var u = document.getElementById('customUrl').value.trim();
+    var n = document.getElementById('customName').value.trim();
+    if (!u) { alert('Yayin adresi girin.'); return; }
+    sendCmd({ type: 'PLAY_URL', name: n || 'Uzaktan Yayin', url: u, fullscreen: !!fs });
+}
+
+function toggleMirror() {
+    mirrorOn = !mirrorOn;
+    var btn = document.getElementById('btnMirrorToggle');
+    btn.innerHTML = mirrorOn ? 'Tarayici Aynasini Kapat' : 'Yayini Tarayicida Izle';
+    btn.className = mirrorOn ? 'danger' : 'primary';
+    syncMirrorPlayer();
+}
+
+function syncMirrorPlayer() {
+    var vid = document.getElementById('mirrorVideo');
+    var ph = document.getElementById('mirrorPlaceholder');
+    var ch = lastStatus && lastStatus.tvState ? lastStatus.tvState.playingChannel : null;
+
+    if (!mirrorOn || !ch || !ch.url) {
+        if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
+        vid.pause();
+        vid.removeAttribute('src');
+        vid.style.display = 'none';
+        ph.style.display = 'block';
+        currentMirrorUrl = '';
+        return;
+    }
+
+    if (currentMirrorUrl === ch.url) { return; }
+    currentMirrorUrl = ch.url;
+    var proxied = '/api/stream-proxy?url=' + encodeURIComponent(ch.url);
+
+    vid.style.display = 'block';
+    ph.style.display = 'none';
+
+    if (hlsInst) { hlsInst.destroy(); hlsInst = null; }
+    if (window.Hls && Hls.isSupported() && (/\.m3u8|\?m3u8|\/hls\//i.test(ch.url))) {
+        hlsInst = new Hls();
+        hlsInst.loadSource(proxied);
+        hlsInst.attachMedia(vid);
+        hlsInst.on(Hls.Events.MANIFEST_PARSED, function () { vid.play().catch(function(){}); });
+    } else {
+        vid.src = proxied;
+        vid.play().catch(function(){});
+    }
+}
+
+function renderChannels() {
+    var box = document.getElementById('chanList');
+    var cnt = document.getElementById('chanCount');
+    var st = lastStatus ? lastStatus.tvState : null;
+    if (!st || !st.channels) {
+        cnt.innerHTML = '0';
+        box.innerHTML = '';
+        return;
+    }
+    var q = document.getElementById('chanSearch').value.trim().toLowerCase();
+    var playingName = st.playingChannel ? st.playingChannel.name : '';
+    var list = st.channels.filter(function (c) {
+        return !q || c.name.toLowerCase().indexOf(q) !== -1;
+    });
+    cnt.innerHTML = String(list.length);
+    box.innerHTML = list.map(function (c) {
+        var cls = 'chan-item' + (c.name === playingName ? ' playing' : '');
+        return '<div class="' + cls + '" onclick="sendCmd({type:\'PLAY_CHANNEL\',index:' + c.idx + '});">' +
+               '<span>' + escapeHtml(c.name) + '</span>' +
+               '<span class="chan-grp">' + escapeHtml(c.group) + '</span>' +
+               '</div>';
+    }).join('');
+}
+
+function escapeHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function refreshStatus() {
+    fetch('/api/status').then(function (r) { return r.json(); }).then(function (data) {
+        lastStatus = data;
+
+        var urls = (data.localIps || []).map(function (ip) { return 'http://' + ip + ':' + data.port; }).join('  |  ');
+        document.getElementById('serverUrls').innerHTML = urls ? ('TV Ayar Adresi: <strong>' + escapeHtml(urls) + '</strong>') : '';
+
+        var pill = document.getElementById('tvPill');
+        var pillTxt = document.getElementById('tvPillText');
+        if (data.tvOnline) {
+            pill.className = 'status-pill online';
+            pillTxt.innerHTML = 'TV Bagli (' + escapeHtml(data.tvIp || 'LAN') + ')';
+        } else {
+            pill.className = 'status-pill';
+            pillTxt.innerHTML = (data.lastSeenAgoSec !== null) ? ('TV Cevrimdisi (' + data.lastSeenAgoSec + 's)') : 'TV Bagli Degil';
+        }
+
+        var st = data.tvState;
+        if (st) {
+            var ch = st.playingChannel;
+            document.getElementById('npTitle').innerHTML = ch ? escapeHtml(ch.name) : ('Ekran: ' + (st.screen === 'home' ? 'Kutucuklar' : 'Kanal Listesi'));
+            document.getElementById('npMeta').innerHTML =
+                'Liste: ' + escapeHtml(st.activeTileLabel || '-') +
+                ' | Mod: ' + (st.fullscreen ? 'Tam Ekran' : (st.screen === 'home' ? 'Kutucuklar' : 'On Izleme')) +
+                ' | Durum: ' + escapeHtml(st.playerMessage || st.playerState || '-');
+
+            if (typeof st.volume === 'number' && st.volume >= 0) {
+                document.getElementById('volSlider').value = st.volume;
+                document.getElementById('volLabel').innerHTML = 'TV Sesi: ' + st.volume + (st.muted ? ' (Sessiz)' : '');
+            }
+
+            var tGrid = document.getElementById('tilesGrid');
+            tGrid.innerHTML = (st.tiles || []).map(function (t) {
+                var cls = 'tile-btn' + (t.id === st.activeTileId ? ' active' : '');
+                return '<button class="' + cls + '" onclick="sendCmd({type:\'OPEN_TILE\',index:' + t.idx + '});">' +
+                       '<small>' + escapeHtml(t.badge) + '</small>' + escapeHtml(t.label) + '</button>';
+            }).join('');
+
+            renderChannels();
+            syncMirrorPlayer();
+        }
+    }).catch(function () {});
+}
+
+function scanLan() {
+    document.getElementById('scanState').innerHTML = 'Taraniyor (2 sn)...';
+    fetch('/api/lan/scan').then(function (r) { return r.json(); }).then(function (res) {
+        document.getElementById('scanState').innerHTML = '';
+        var tvs = res.tvs || [];
+        if (tvs.length === 0) {
+            document.getElementById('lanResult').innerHTML = 'Agda yanit veren Samsung TV bulunamadi. TV acik ve ayni Wi-Fi/modemde olmali.';
+            return;
+        }
+        document.getElementById('lanResult').innerHTML = tvs.map(function (t) {
+            var portTxt = Object.keys(t.ports || {}).map(function (p) { return p + ':' + (t.ports[p] ? 'ACIK' : 'kapali'); }).join(' ');
+            var upnpPort = t.ports && t.ports[7676] ? 7676 : (t.ports && t.ports[9197] ? 9197 : 0);
+            var btns = upnpPort ? (' <button onclick="upnpVol(\'' + t.ip + '\',' + upnpPort + ',15)">UPnP Ses 15</button> <button onclick="upnpMute(\'' + t.ip + '\',' + upnpPort + ',true)">UPnP Sessiz</button>') : '';
+            return '<div style="margin-bottom:6px;"><strong>' + escapeHtml(t.ip) + '</strong> (' + portTxt + ')' + btns + '</div>';
+        }).join('');
+    }).catch(function () {
+        document.getElementById('scanState').innerHTML = 'Tarama hatasi';
+    });
+}
+
+function upnpVol(ip, port, vol) {
+    fetch('/api/lan/upnp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ip:ip, port:port, action:'volume', volume:vol}) });
+}
+function upnpMute(ip, port, muted) {
+    fetch('/api/lan/upnp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ip:ip, port:port, action:'mute', muted:muted}) });
+}
+
+setInterval(refreshStatus, 1500);
+refreshStatus();
+</script>
+</body>
+</html>
