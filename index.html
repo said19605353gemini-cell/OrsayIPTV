@@ -26,13 +26,38 @@
         <!-- PC Tarayici Test Oynaticisi (Orsay TV'de gizlenir) -->
         <video id="html5Video" preload="none"></video>
 
+        <!-- ACILIS EKRANI: KUTUCUKLAR (M3U LISTELERI) -->
+        <div id="homeGridScreen">
+            <div id="homeHeader">
+                <div class="home-header-left">
+                    <span class="brand-badge">IPTV</span>
+                    <span class="brand-title">ORSAY CANLI TV</span>
+                    <span class="home-subtitle">Izlemek istediginiz M3U listesini secin</span>
+                </div>
+                <div class="home-header-right">
+                    <span id="homeCountBadge" class="header-stats">0 Liste</span>
+                    <span id="homeClockText" class="clock-text">--:--</span>
+                </div>
+            </div>
+
+            <div id="homeGrid"></div>
+
+            <div id="homeFooter">
+                <div class="legend-item"><span class="key-pill">YON / OK</span> Kutucugu Ac</div>
+                <div class="legend-item"><span class="key-dot dot-green"></span>Yesil: Listeleri Yenile</div>
+                <div class="legend-item"><span class="key-dot dot-blue"></span>Mavi: Ayarlar / + Manuel Ekle</div>
+                <div class="legend-item legend-right"><span class="key-pill">RETURN</span> Cikis</div>
+            </div>
+        </div>
+
         <!-- ANA ARAYUZ (Onizleme penceresi disinda tum paneller) -->
-        <div id="mainUi">
+        <div id="mainUi" style="display:none;">
             <!-- Ust Baslik Cubugu -->
             <div id="headerBar">
                 <div class="header-left">
                     <span class="brand-badge">IPTV</span>
                     <span class="brand-title">ORSAY CANLI TV</span>
+                    <span id="btnBackHome" class="back-home-btn" onclick="OrsayIPTV.App.openHomeGrid();">&#8592; Kutucuklar</span>
                     <span id="sourceBadge" class="source-badge">UCRETSIZ</span>
                 </div>
                 <div class="header-right">
@@ -113,7 +138,7 @@
                 <div class="legend-item"><span class="key-dot dot-yellow"></span>Sari: Favori</div>
                 <div class="legend-item"><span class="key-dot dot-blue"></span>Mavi: Kaynak / Ayarlar</div>
                 <div class="legend-item legend-right"><span class="key-pill">OK</span> Izle / Tam Ekran</div>
-                <div class="legend-item legend-right"><span class="key-pill">RETURN</span> Cikis</div>
+                <div class="legend-item legend-right"><span class="key-pill">RETURN</span> Kutucuklar</div>
             </div>
         </div>
 

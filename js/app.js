@@ -5,11 +5,17 @@
 window.OrsayIPTV = window.OrsayIPTV || {};
 
 window.OrsayIPTV.App = (function () {
+    var HOME_COLS = 5;
+    var HOME_ROWS = 3;
+    var HOME_VISIBLE = 15;
     var TILE_VISIBLE = 7;
     var CAT_VISIBLE = 10;
     var CHAN_VISIBLE = 9;
 
     var state = {
+        screen: 'home', /* 'home' | 'player' */
+        homeIndex: 0,
+        homeRowScroll: 0,
         focusArea: 'channels', /* 'sourcebar' | 'categories' | 'channels' */
         sourceBarIndex: 0,
         sourceBarScroll: 0,
@@ -116,8 +122,10 @@ window.OrsayIPTV.App = (function () {
         var txt = hh + ':' + mm;
         var el1 = document.getElementById('clockText');
         var el2 = document.getElementById('fsClock');
+        var el3 = document.getElementById('homeClockText');
         if (el1) { el1.innerHTML = txt; }
         if (el2) { el2.innerHTML = txt; }
+        if (el3) { el3.innerHTML = txt; }
     }
 
     function persistState() {
@@ -191,13 +199,26 @@ window.OrsayIPTV.App = (function () {
     }
 
     function buildVirtualDomSlots() {
+        var homeContainer = document.getElementById('homeGrid');
         var tileContainer = document.getElementById('tileList');
         var catContainer = document.getElementById('catList');
         var chanContainer = document.getElementById('chanList');
         var i;
+        var homeHtml = '';
         var tileHtml = '';
         var catHtml = '';
         var chanHtml = '';
+
+        for (i = 0; i < HOME_VISIBLE; i++) {
+            homeHtml += '<div id="homeTile' + i + '" class="home-tile' + ((i % HOME_COLS === HOME_COLS - 1) ? ' is-row-end' : '') + '" onclick="OrsayIPTV.App.onHomeTileClick(' + i + ');" style="display:none;">' +
+                        '<div id="homeBadge' + i + '" class="home-tile-badge"></div>' +
+                        '<div id="homeTitle' + i + '" class="home-tile-title"></div>' +
+                        '<div id="homeSub' + i + '" class="home-tile-sub"></div>' +
+                        '</div>';
+        }
+        if (homeContainer) {
+            homeContainer.innerHTML = homeHtml;
+        }
 
         for (i = 0; i < TILE_VISIBLE; i++) {
             tileHtml += '<div id="srcTile' + i + '" class="src-tile' + (i === TILE_VISIBLE - 1 ? ' is-last-visible' : '') + '" onclick="OrsayIPTV.App.onSourceTileClick(' + i + ');" style="display:none;">' +
@@ -433,8 +454,100 @@ window.OrsayIPTV.App = (function () {
         if (state.sourceBarIndex >= tiles.length) {
             state.sourceBarIndex = tiles.length > 0 ? tiles.length - 1 : 0;
         }
+        if (state.homeIndex >= tiles.length) {
+            state.homeIndex = tiles.length > 0 ? tiles.length - 1 : 0;
+        }
         ensureTileScroll();
+        ensureHomeScroll();
         renderSourceBar();
+        renderHomeGrid();
+    }
+
+    function ensureHomeScroll() {
+        var totalRows = Math.ceil(state.sourceTiles.length / HOME_COLS);
+        var curRow = Math.floor(state.homeIndex / HOME_COLS);
+        if (curRow < state.homeRowScroll) {
+            state.homeRowScroll = curRow;
+        } else if (curRow >= state.homeRowScroll + HOME_ROWS) {
+            state.homeRowScroll = curRow - HOME_ROWS + 1;
+        }
+        var maxRowScroll = totalRows - HOME_ROWS;
+        if (maxRowScroll < 0) { maxRowScroll = 0; }
+        if (state.homeRowScroll > maxRowScroll) { state.homeRowScroll = maxRowScroll; }
+        if (state.homeRowScroll < 0) { state.homeRowScroll = 0; }
+    }
+
+    function getTileSubtitle(tile) {
+        if (!tile) { return ''; }
+        if (tile.kind === 'demo') { return 'Dahili http:// Liste'; }
+        if (tile.kind === 'crclist') {
+            return (tile.badge === 'USB') ? 'USB / Yerel M3U' : 'Ag M3U Listesi';
+        }
+        if (tile.kind === 'settings') { return 'Kendi M3U / Xtream'; }
+        if (tile.kind === 'manual') { return 'Tek Tek Kanal Ekle'; }
+        return '';
+    }
+
+    function renderHomeGrid() {
+        var total = state.sourceTiles.length;
+        var countEl = document.getElementById('homeCountBadge');
+        if (countEl) {
+            countEl.innerHTML = total + ' Kutucuk';
+        }
+
+        var startIdx = state.homeRowScroll * HOME_COLS;
+        var i;
+        var idx;
+        var el;
+        var tile;
+        var cls;
+
+        for (i = 0; i < HOME_VISIBLE; i++) {
+            idx = startIdx + i;
+            el = document.getElementById('homeTile' + i);
+            if (!el) { continue; }
+            if (idx >= total) {
+                el.style.display = 'none';
+                continue;
+            }
+            tile = state.sourceTiles[idx];
+            el.style.display = 'inline-block';
+            document.getElementById('homeBadge' + i).innerHTML = escapeHtml(tile.badge);
+            document.getElementById('homeTitle' + i).innerHTML = escapeHtml(tile.label);
+            document.getElementById('homeSub' + i).innerHTML = escapeHtml(getTileSubtitle(tile));
+
+            cls = 'home-tile';
+            if (i % HOME_COLS === HOME_COLS - 1) { cls += ' is-row-end'; }
+            if (isTileActive(tile)) { cls += ' is-active'; }
+            if (idx === state.homeIndex) { cls += ' is-focused'; }
+            el.className = cls;
+        }
+    }
+
+    function openHomeGrid() {
+        if (state.fullscreen) {
+            exitFullscreen();
+        }
+        window.OrsayIPTV.Player.stop();
+        state.playingChannel = null;
+        state.playerState = 'idle';
+        state.playerMessage = 'Bir kanal secip OK tusuna basin';
+        state.screen = 'home';
+
+        var homeEl = document.getElementById('homeGridScreen');
+        var mainEl = document.getElementById('mainUi');
+        if (mainEl) { mainEl.style.display = 'none'; }
+        if (homeEl) { homeEl.style.display = 'block'; }
+        renderHomeGrid();
+        window.OrsayIPTV.Platform.focusAnchor();
+    }
+
+    function openPlayerScreen() {
+        state.screen = 'player';
+        var homeEl = document.getElementById('homeGridScreen');
+        var mainEl = document.getElementById('mainUi');
+        if (homeEl) { homeEl.style.display = 'none'; }
+        if (mainEl) { mainEl.style.display = 'block'; }
     }
 
     function isTileActive(tile) {
@@ -1039,7 +1152,9 @@ window.OrsayIPTV.App = (function () {
             return;
         }
         state.sourceBarIndex = idx;
+        state.homeIndex = idx;
         ensureTileScroll();
+        ensureHomeScroll();
 
         if (tile.kind === 'demo') {
             state.settings.mode = 'demo';
@@ -1047,6 +1162,7 @@ window.OrsayIPTV.App = (function () {
             state.activeTileId = tile.id;
             persistState();
             state.focusArea = 'channels';
+            openPlayerScreen();
             renderSourceBar();
             loadActiveSource();
         } else if (tile.kind === 'crclist') {
@@ -1057,6 +1173,7 @@ window.OrsayIPTV.App = (function () {
             state.activeTileId = tile.id;
             persistState();
             state.focusArea = 'channels';
+            openPlayerScreen();
             renderSourceBar();
             loadActiveSource();
         } else if (tile.kind === 'settings') {
@@ -1069,6 +1186,11 @@ window.OrsayIPTV.App = (function () {
 
     function onSourceTileClick(slotIdx) {
         activateSourceTile(state.sourceBarScroll + slotIdx);
+        window.OrsayIPTV.Platform.focusAnchor();
+    }
+
+    function onHomeTileClick(slotIdx) {
+        activateSourceTile((state.homeRowScroll * HOME_COLS) + slotIdx);
         window.OrsayIPTV.Platform.focusAnchor();
     }
 
@@ -1240,6 +1362,7 @@ window.OrsayIPTV.App = (function () {
             renderInfoPanel();
         }
         closeSettingsModal();
+        openPlayerScreen();
         showToast('Manuel kanal eklendi: ' + name, 2800);
     }
 
@@ -1330,8 +1453,9 @@ window.OrsayIPTV.App = (function () {
                             };
                             window.OrsayIPTV.Player.setQualityMode(state.settings.qualityMode);
                             persistState();
-                            renderSourceBar();
                             closeSettingsModal();
+                            openPlayerScreen();
+                            renderSourceBar();
                             loadActiveSource();
                         } else {
                             closeSettingsModal();
@@ -1675,9 +1799,62 @@ window.OrsayIPTV.App = (function () {
                     applyFilter(true);
                     showToast('Arama filtresi temizlendi', 1800);
                 } else {
-                    openConfirmModal();
+                    openHomeGrid();
                 }
                 break;
+            case 'EXIT':
+                openConfirmModal();
+                break;
+            default:
+                break;
+        }
+    }
+
+    function handleHomeAction(action) {
+        var total = state.sourceTiles.length;
+        if (total === 0) {
+            return;
+        }
+        switch (action) {
+            case 'LEFT':
+                state.homeIndex = (state.homeIndex + total - 1) % total;
+                ensureHomeScroll();
+                renderHomeGrid();
+                break;
+            case 'RIGHT':
+                state.homeIndex = (state.homeIndex + 1) % total;
+                ensureHomeScroll();
+                renderHomeGrid();
+                break;
+            case 'UP':
+                if (state.homeIndex - HOME_COLS >= 0) {
+                    state.homeIndex -= HOME_COLS;
+                    ensureHomeScroll();
+                    renderHomeGrid();
+                }
+                break;
+            case 'DOWN':
+                if (state.homeIndex + HOME_COLS < total) {
+                    state.homeIndex += HOME_COLS;
+                    ensureHomeScroll();
+                    renderHomeGrid();
+                } else if (state.homeIndex !== total - 1) {
+                    state.homeIndex = total - 1;
+                    ensureHomeScroll();
+                    renderHomeGrid();
+                }
+                break;
+            case 'ENTER':
+                activateSourceTile(state.homeIndex);
+                break;
+            case 'GREEN':
+                loadCrcList(true);
+                break;
+            case 'BLUE':
+            case 'TOOLS':
+                openSettingsModal();
+                break;
+            case 'RETURN':
             case 'EXIT':
                 openConfirmModal();
                 break;
@@ -1716,6 +1893,8 @@ window.OrsayIPTV.App = (function () {
 
         if (state.fullscreen) {
             handleFullscreenAction(action);
+        } else if (state.screen === 'home') {
+            handleHomeAction(action);
         } else {
             handleMenuAction(action);
         }
@@ -1755,7 +1934,7 @@ window.OrsayIPTV.App = (function () {
         renderHeader();
         renderInfoPanel();
         renderPlayerOverlays();
-        loadActiveSource();
+        openHomeGrid();
         loadCrcList(false);
         window.OrsayIPTV.Platform.focusAnchor();
     }
@@ -1772,6 +1951,8 @@ window.OrsayIPTV.App = (function () {
         init: init,
         destroy: destroy,
         onAnchorKeyDown: onAnchorKeyDown,
-        onSourceTileClick: onSourceTileClick
+        onSourceTileClick: onSourceTileClick,
+        onHomeTileClick: onHomeTileClick,
+        openHomeGrid: openHomeGrid
     };
 })();

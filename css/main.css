@@ -101,9 +101,23 @@ html, body {
     letter-spacing: 0.5px;
 }
 
+.back-home-btn {
+    display: inline-block;
+    margin-left: 16px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffffff;
+    background-color: #173454;
+    border: 1px solid #00a8e8;
+    border-radius: 5px;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
 .source-badge {
     display: inline-block;
-    margin-left: 14px;
+    margin-left: 10px;
     padding: 4px 10px;
     font-size: 14px;
     font-weight: bold;
@@ -112,6 +126,141 @@ html, body {
     border: 1px solid #2b446e;
     border-radius: 4px;
     vertical-align: middle;
+}
+
+/* ---------------- ACILIS KUTUCUKLAR EKRANI ---------------- */
+#homeGridScreen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    z-index: 20;
+    background-color: #0b1220;
+}
+
+#homeHeader {
+    position: relative;
+    width: 1280px;
+    height: 78px;
+    padding: 20px 40px 0 40px;
+    background-color: #0c1426;
+    border-bottom: 2px solid #1d2b44;
+}
+
+.home-header-left {
+    float: left;
+}
+
+.home-subtitle {
+    display: inline-block;
+    margin-left: 18px;
+    font-size: 18px;
+    color: #88a4c7;
+    vertical-align: middle;
+}
+
+.home-header-right {
+    float: right;
+    padding-top: 4px;
+}
+
+#homeGrid {
+    position: absolute;
+    left: 40px;
+    top: 100px;
+    width: 1200px;
+    height: 544px;
+    overflow: hidden;
+}
+
+.home-tile {
+    display: inline-block;
+    width: 224px;
+    height: 164px;
+    margin-right: 20px;
+    margin-bottom: 18px;
+    padding: 18px 14px 14px 14px;
+    background-color: #141f34;
+    border: 3px solid #283d61;
+    border-radius: 10px;
+    text-align: center;
+    vertical-align: top;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.home-tile.is-row-end {
+    margin-right: 0;
+}
+
+.home-tile.is-active {
+    background-color: #183654;
+    border-color: #3693cc;
+}
+
+.home-tile.is-focused {
+    background-color: #005d8f;
+    border-color: #00e1ff;
+}
+
+.home-tile-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    margin-bottom: 14px;
+    border-radius: 5px;
+    background-color: #0d1526;
+    border: 1px solid #35507a;
+    color: #6bc6ff;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.home-tile.is-active .home-tile-badge {
+    background-color: #00a8e8;
+    border-color: #00a8e8;
+    color: #06101c;
+}
+
+.home-tile.is-focused .home-tile-badge {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #004e78;
+}
+
+.home-tile-title {
+    font-size: 21px;
+    font-weight: bold;
+    color: #ffffff;
+    line-height: 26px;
+    height: 52px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    word-wrap: break-word;
+}
+
+.home-tile-sub {
+    font-size: 14px;
+    color: #93add1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.home-tile.is-focused .home-tile-sub {
+    color: #d6f3ff;
+}
+
+#homeFooter {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 1280px;
+    height: 56px;
+    padding: 15px 40px 0 40px;
+    background-color: #0a0f1c;
+    border-top: 2px solid #1d2b44;
 }
 
 .header-right {
