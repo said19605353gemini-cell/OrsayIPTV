@@ -138,13 +138,60 @@ html, body {
     vertical-align: middle;
 }
 
+/* ---------------- UST HIZLI KAYNAK BUTONLARI ---------------- */
+#sourceBar {
+    position: absolute;
+    left: 0;
+    top: 64px;
+    width: 700px;
+    height: 48px;
+    background-color: #0b1322;
+    border-bottom: 2px solid #1c2a42;
+    border-right: 2px solid #1c2a42;
+    padding: 6px 10px 0 10px;
+}
+
+.src-btn {
+    display: inline-block;
+    width: 162px;
+    height: 34px;
+    line-height: 30px;
+    margin-right: 8px;
+    text-align: center;
+    background-color: #162238;
+    border: 2px solid #2b4063;
+    border-radius: 5px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #b7cae0;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+#srcBtn3 {
+    margin-right: 0;
+}
+
+.src-btn.is-active {
+    background-color: #183d5e;
+    border-color: #3693cc;
+    color: #ffffff;
+}
+
+.src-btn.is-focused {
+    background-color: #00669c;
+    border-color: #00e1ff;
+    color: #ffffff;
+}
+
 /* ---------------- SOL KATEGORI PANELI ---------------- */
 #catPanel {
     position: absolute;
     left: 0;
-    top: 64px;
+    top: 112px;
     width: 280px;
-    height: 604px;
+    height: 556px;
     background-color: #101726;
     border-right: 2px solid #1c2a42;
 }
@@ -153,17 +200,17 @@ html, body {
 #chanPanel {
     position: absolute;
     left: 280px;
-    top: 64px;
+    top: 112px;
     width: 420px;
-    height: 604px;
+    height: 556px;
     background-color: #141d30;
     border-right: 2px solid #1c2a42;
 }
 
 .panel-header {
     position: relative;
-    height: 48px;
-    padding: 13px 18px 0 18px;
+    height: 44px;
+    padding: 11px 18px 0 18px;
     background-color: #0e1524;
     border-bottom: 1px solid #1e2d47;
 }
@@ -183,7 +230,7 @@ html, body {
 .panel-count {
     position: absolute;
     right: 16px;
-    top: 13px;
+    top: 11px;
     font-size: 15px;
     color: #8ea3c2;
 }
@@ -191,7 +238,7 @@ html, body {
 .search-pill {
     position: absolute;
     right: 14px;
-    top: 11px;
+    top: 9px;
     padding: 3px 10px;
     background-color: #7d1d1d;
     border: 1px solid #e53935;
@@ -208,8 +255,8 @@ html, body {
 .virtual-list {
     position: relative;
     width: 100%;
-    height: 550px;
-    padding: 6px 14px 6px 10px;
+    height: 508px;
+    padding: 5px 14px 5px 10px;
     overflow: hidden;
 }
 
@@ -217,9 +264,9 @@ html, body {
 .scroll-track {
     position: absolute;
     right: 4px;
-    top: 56px;
+    top: 50px;
     width: 5px;
-    height: 536px;
+    height: 498px;
     background-color: #1b273e;
     border-radius: 3px;
 }
@@ -234,10 +281,10 @@ html, body {
     border-radius: 3px;
 }
 
-/* Kategori Satirlari (11 slot x 48px = 528px) */
+/* Kategori Satirlari (11 slot x 45px = 495px) */
 .cat-row {
     position: relative;
-    height: 46px;
+    height: 43px;
     margin-bottom: 2px;
     padding: 0 12px;
     border-radius: 5px;
@@ -249,8 +296,8 @@ html, body {
 .cat-row-name {
     display: inline-block;
     width: 185px;
-    font-size: 19px;
-    line-height: 42px;
+    font-size: 18px;
+    line-height: 39px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -260,8 +307,8 @@ html, body {
 .cat-row-count {
     position: absolute;
     right: 10px;
-    top: 11px;
-    font-size: 15px;
+    top: 10px;
+    font-size: 14px;
     color: #7990b0;
 }
 
@@ -282,10 +329,10 @@ html, body {
     color: #c7ecff;
 }
 
-/* Kanal Satirlari (10 slot x 54px = 540px) */
+/* Kanal Satirlari (10 slot x 49px = 490px) */
 .chan-row {
     position: relative;
-    height: 52px;
+    height: 47px;
     margin-bottom: 2px;
     padding: 0 12px;
     border-radius: 5px;
@@ -297,18 +344,18 @@ html, body {
 .chan-num {
     display: inline-block;
     width: 48px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: bold;
     color: #6d86a8;
-    line-height: 48px;
+    line-height: 43px;
     vertical-align: middle;
 }
 
 .chan-name {
     display: inline-block;
     width: 280px;
-    font-size: 20px;
-    line-height: 48px;
+    font-size: 19px;
+    line-height: 43px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -318,15 +365,15 @@ html, body {
 .chan-fav {
     position: absolute;
     right: 34px;
-    top: 12px;
-    font-size: 20px;
+    top: 10px;
+    font-size: 19px;
     color: #f5b82e;
 }
 
 .chan-play-dot {
     position: absolute;
     right: 12px;
-    top: 17px;
+    top: 15px;
     width: 12px;
     height: 12px;
     border-radius: 6px;

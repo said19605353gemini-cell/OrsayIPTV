@@ -12,6 +12,7 @@
 window.ORSAY_IPTV_CONFIG = {
     defaultMode: 'demo',
     qualityMode: 'balanced',
+    presetKickUrl: 'http://tr-tv.merihfiliz.workers.dev/tr-tv.m3u',
     m3uUrl: 'https://gist.githubusercontent.com/ByteFixRepairs/194e9e3a08075befa1703f02d4af82ad/raw/ByteFixRepairsTurkIPTV.m3u',
     xtream: {
         host: '',

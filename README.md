@@ -9,6 +9,7 @@
 ## Öne Çıkan Özellikler
 
 - **Kutudan Çıktığı Gibi 117 Ücretsiz Türk TV Kanalı:** İlk açılışta hiçbir ayar gerektirmeden `http://` + 720p uyumlu şifresiz kanallar hazır gelir.
+- **Üst Hızlı Kaynak Butonları:** Ekranın üstündeki **`TR TV (117)`**, **`Kick + Twitch + TV`**, **`M3U / Xtream`** ve **`+ Manuel Ekle`** butonlarıyla tek tıkla / tek `OK` tuşuyla listeler arasında geçiş yapabilirsiniz.
 - **M3U / M3U8 URL Desteği:** Büyük kanallı listelerde TV'yi dondurmayan parçalı (chunked) M3U ayrıştırıcı (`group-title`, `#EXTGRP`, `tvg-name`, `tvg-logo`, yönlendirmeli M3U desteği).
 - **Xtream Codes API Desteği:** Sunucu adresi + Kullanıcı adı + Şifre ile otomatik kategori ve canlı kanal çekme (`HLS .m3u8` ve `MPEG-TS .ts` seçimi).
 - **Sanal Liste (Virtual Scroll) Mimarisi:** 10.000+ kanallı listelerde bile yalnızca görünen satırları (11 kategori + 10 kanal DOM yuvası) güncelleyerek 2014 TV RAM sınırına takılmadan akıcı çalışır.
@@ -130,7 +131,7 @@ Uygulama bilgisayarda herhangi bir modern tarayıcıda da (yerel bir HTTP sunucu
 | İşlev | Samsung TV Kumandası | PC Tarayıcı Test Tuşu |
 | :--- | :--- | :--- |
 | Yukarı / Aşağı gezinme | `Yukarı` / `Aşağı` | `Yukarı` / `Aşağı` Ok |
-| Kategori ↔ Kanal geçişi | `Sol` / `Sağ` | `Sol` / `Sağ` Ok |
+| Kategori ↔ Kanal ↔ Üst Butonlar | `Sol` / `Sağ` / `INFO` | `Sol` / `Sağ` Ok / `I` |
 | Ön izleme / Tam ekran / Seç | `OK (Enter)` | `Enter` |
 | Doğrudan Tam Ekran | `Play` | `P` |
 | Yayını Durdur | `Stop` | `S` |
@@ -139,7 +140,7 @@ Uygulama bilgisayarda herhangi bir modern tarayıcıda da (yerel bir HTTP sunucu
 | Favori Ekle / Çıkar | `Sarı (C)` | `Y` / `F` veya `F3` |
 | Kaynak / Ayarlar Menüsü | `Mavi (D)` / `Tools` | `B` / `M` veya `F4` |
 | Hızlı Sayfa / Kanal Değiştir | `CH+` / `CH-` | `PageUp` / `PageDown` |
-| Tam Ekranda Bilgi Çubuğu (OSD) | `INFO` / `OK` | `I` / `Enter` |
+| Liste / Tam Ekranda Üst Butonlar & OSD | `INFO` / `OK` | `I` / `Enter` |
 | Numarayla Kanal Seçimi | `0` – `9` | `0` – `9` |
 | Geri / Listeye Dön / Çıkış | `RETURN` / `EXIT` | `Backspace` / `Esc` |
 
