@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 group-title="Spor",A Spor
+http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8
+#EXTINF:-1 group-title="Spor",TRT Spor Yildiz
+http://tv-trtspor2.medya.trt.com.tr/master_720.m3u8
+#EXTINF:-1 group-title="Spor",HT Spor
+http://ciner-live.ercdn.net/htspor/htspor.m3u8
+#EXTINF:-1 group-title="Spor",Ekol Sports
+http://ekoltv-live.ercdn.net/ekolsport/ekolsport.m3u8
+#EXTINF:-1 group-title="Spor",TJK TV
+http://tjktv-live.tjk.org/tjktv.m3u8
+#EXTINF:-1 group-title="Spor",TRT Spor
+http://tv-trtspor1.medya.trt.com.tr/master_720.m3u8

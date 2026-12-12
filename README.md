@@ -9,7 +9,7 @@
 ## Öne Çıkan Özellikler
 
 - **Kutudan Çıktığı Gibi 113 Ücretsiz Türk TV Kanalı:** İlk açılışta hiçbir ayar gerektirmeden `http://` + HLS v3 (MPEG-TS) uyumlu şifresiz kanallar hazır gelir.
-- **GitHub `crclist.txt` ile Otomatik Kare Liste Butonları:** Uygulama açılışında GitHub üzerindeki [`lists/crclist.txt`](lists/crclist.txt) dosyasını (çevrimdışı/TLS durumunda yerel yedeğini) okuyarak içindeki her M3U linki için üstte ayrı bir **kare buton** oluşturur. Yeni M3U eklediğinizde TV'yi güncellemeden buton otomatik çıkar!
+- **USB ve GitHub `crclist.txt` ile Otomatik Kare Liste Kutucukları:** Uygulama açılışında USB içindeki `lists/` klasöründe yer alan `.m3u` dosyalarını (`Tum_Kanallar_113.m3u`, `Ulusal_TV.m3u`, `Haber_TV.m3u`, `Spor_TV.m3u`, `Belgesel_Cocuk.m3u`, `Muzik_Eglence.m3u`, `Yerel_Genel.m3u`) ve GitHub [`lists/crclist.txt`](lists/crclist.txt) adresindeki listeleri okuyarak her biri için üstte ayrı bir **kare kutucuk** oluşturur. Yeni `.m3u` eklediğinizde [`usb_listeleri_tara.bat`](usb_listeleri_tara.bat) dosyasına çift tıklamanız yeterlidir.
 - **M3U / M3U8 URL Desteği:** Büyük kanallı listelerde TV'yi dondurmayan parçalı (chunked) M3U ayrıştırıcı (`group-title`, `#EXTGRP`, `tvg-name`, `tvg-logo`, yönlendirmeli M3U desteği).
 - **Xtream Codes API Desteği:** Sunucu adresi + Kullanıcı adı + Şifre ile otomatik kategori ve canlı kanal çekme (`HLS .m3u8` ve `MPEG-TS .ts` seçimi).
 - **Sanal Liste (Virtual Scroll) Mimarisi:** 10.000+ kanallı listelerde bile yalnızca görünen satırları (10 kategori + 9 kanal DOM yuvası) güncelleyerek 2014 TV RAM sınırına takılmadan akıcı çalışır.
@@ -31,10 +31,15 @@ Uygulama varsayılan `Ucretsiz TV (TR)` modunda 2014 Samsung Orsay (`http://` + 
 
 ## 1. GitHub'dan Dinamik Liste Ekleme (`lists/crclist.txt`) ve Kendi Listenizi Girme
 
-### Yöntem 0 — GitHub `lists/crclist.txt` ile Otomatik Kare Buton Ekleme
-Uygulama her açılışta (ve `Yeşil` tuşa basıldığında) [`lists/crclist.txt`](lists/crclist.txt) dosyasını GitHub'dan kontrol eder. Bu dosyaya yeni bir satır eklediğinizde, TV uygulaması açılır açılmaz üst bölümde o liste için yeni bir **kare buton** belirir; butonun üzerine gelip `OK` (veya fare tıklaması) yapınca kanallar doğrudan açılır.
+### Yöntem 0 — USB İçindeki `.m3u` Dosyaları ve GitHub `lists/crclist.txt` ile Otomatik Kare Kutucuklar
+`lists/` klasörünün içinde kategorilere ayrılmış **7 adet hazır `.m3u` dosyası** (`Tum_Kanallar_113.m3u`, `Ulusal_TV.m3u`, `Haber_TV.m3u`, `Spor_TV.m3u`, `Belgesel_Cocuk.m3u`, `Muzik_Eglence.m3u`, `Yerel_Genel.m3u`) bulunur. Uygulama TV'den açıldığında her biri üst kısımda ayrı bir **kare kutucuk** olarak görünür; kutucuğa tıkladığınızda o `.m3u` dosyası doğrudan açılır.
 
-`lists/crclist.txt` satır biçimleri:
+**USB'ye yeni `.m3u` dosyası eklemek için:**
+1. Kendi `.m3u` / `.m3u8` dosyanızı USB'deki `OrsayIPTV/lists/` klasörüne (veya `OrsayIPTV/` içine) kopyalayın.
+2. Bilgisayarda [`usb_listeleri_tara.bat`](usb_listeleri_tara.bat) dosyasına çift tıklayın — tüm `.m3u` dosyalarını otomatik bulup `lists/crclist.txt` içine ekler.
+3. USB'yi TV'ye takıp uygulamayı açtığınızda her dosya kendi kare kutucuğuyla ekranda hazır olur.
+
+Alternatif olarak GitHub üzerindeki [`lists/crclist.txt`](lists/crclist.txt) dosyasına yeni satır ekleyerek de TV'ye yeni kutucuk gönderebilirsiniz:
 ```text
 # 1) Buton adı + URL
 Spor Listem|https://github.com/kullanici/repo/releases/download/v1/spor.m3u
@@ -172,8 +177,15 @@ OrsayIPTV/
 ├── css/
 │   └── main.css        # 1280x720 sabit arayüz; video bölgesi donanım için şeffaftır
 ├── lists/
-│   ├── crclist.txt     # Otomatik kare buton listesi (GitHub + yerel yedek)
-│   └── ByteFixRepairs2026_Orsay.m3u # 113 http:// kanallı hazır M3U
+│   ├── crclist.txt     # Otomatik kare kutucuk dizini (USB + GitHub)
+│   ├── Tum_Kanallar_113.m3u
+│   ├── Ulusal_TV.m3u
+│   ├── Haber_TV.m3u
+│   ├── Spor_TV.m3u
+│   ├── Belgesel_Cocuk.m3u
+│   ├── Muzik_Eglence.m3u
+│   └── Yerel_Genel.m3u
+├── usb_listeleri_tara.bat # USB/lists içindeki yeni .m3u dosyalarını tarar
 ├── js/
 │   ├── platform.js     # Orsay TVKeyValue / PC klavye haritası ve FileSystem kayıt
 │   ├── player.js       # SEF Player (0.75 koordinat ölçekleme, |COMPONENT=HLS) & HTML5

@@ -1,0 +1,21 @@
+#EXTM3U
+#EXTINF:-1 group-title="Belgesel",TRT Belgesel
+http://tv-trtbelgesel.medya.trt.com.tr/master_720.m3u8
+#EXTINF:-1 group-title="Kultur",Luys TV
+http://b01c02nl.mediatriple.net/videoonlylive/mtpayqrfkgirxelive/broadcast_5e91c5ac96898.smil/playlist.m3u8
+#EXTINF:-1 group-title="Kultur",Kanal Urfa
+http://edge1.socialsmart.tv/kanalurfa/bant1/playlist.m3u8
+#EXTINF:-1 group-title="Kultur",Metropol TV
+http://edge1.socialsmart.tv/metropoltv/smil/metropoltv/bant1/chunks.m3u8?app=supersatforum
+#EXTINF:-1 group-title="Kultur",UrFanatik TV
+http://live.artidijitalmedya.com/artidijital_urfanatiktv/urfanatiktv/playlist.m3u8
+#EXTINF:-1 group-title="Cocuk",Minika Cocuk
+http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk_720p.m3u8
+#EXTINF:-1 group-title="Cocuk",TRT Cocuk
+http://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8
+#EXTINF:-1 group-title="Cocuk",TRT Diyanet Cocuk
+http://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8
+#EXTINF:-1 group-title="Egitim",TRT EBA Ilkokul
+http://tv-e-okul00.medya.trt.com.tr/master_720.m3u8
+#EXTINF:-1 group-title="Egitim",TRT EBA Lise
+http://tv-e-okul02.medya.trt.com.tr/master_720.m3u8

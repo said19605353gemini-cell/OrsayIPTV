@@ -1,7 +1,7 @@
 /**
  * OrsayIPTV.CrcList (Saf ES5)
- * GitHub veya yerel lists/crclist.txt dosyasini okuyup her M3U satiri icin
- * dinamik kare buton listesi olusturur.
+ * USB (lists/crclist.txt + Orsay FileSystem USB tarama) ve GitHub crclist.txt
+ * kaynaklarini birlestirip her M3U dosyasi icin kare buton listesi olusturur.
  */
 window.OrsayIPTV = window.OrsayIPTV || {};
 
@@ -12,7 +12,6 @@ window.OrsayIPTV.CrcList = (function () {
 
     function normalizeGitHubUrl(url) {
         var u = trimStr(url);
-        /* Kullanici yanlislikla github.com/.../blob/... linki yazarsa raw.githubusercontent.com'a cevir */
         var m = /^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i.exec(u);
         if (m) {
             return 'https://raw.githubusercontent.com/' + m[1] + '/' + m[2] + '/' + m[3];
@@ -55,11 +54,17 @@ window.OrsayIPTV.CrcList = (function () {
 
     function detectBadge(label, url) {
         var combined = (label + ' ' + url).toLowerCase();
+        if (combined.indexOf('/dtv/usb/') !== -1) {
+            return 'USB';
+        }
         if (combined.indexOf('kick') !== -1 || combined.indexOf('twitch') !== -1) {
             return 'KICK';
         }
         if (combined.indexOf('release') !== -1) {
             return 'REL';
+        }
+        if (combined.indexOf('http') !== 0) {
+            return 'USB';
         }
         if (combined.indexOf('.m3u8') !== -1) {
             return 'HLS';
@@ -94,7 +99,6 @@ window.OrsayIPTV.CrcList = (function () {
             if (!line || line.charAt(0) === '#' || line.charAt(0) === ';') {
                 continue;
             }
-            /* "Buton Adi|URL" veya "Buton Adi;URL" formati */
             sepIdx = line.indexOf('|');
             if (sepIdx === -1) {
                 sepIdx = line.indexOf(';');
@@ -111,13 +115,9 @@ window.OrsayIPTV.CrcList = (function () {
                 continue;
             }
             rawUrl = normalizeGitHubUrl(rawUrl);
-            if (isAbsoluteUrl(rawUrl)) {
+            if (isAbsoluteUrl(rawUrl) || rawUrl.charAt(0) === '/') {
                 fullUrl = rawUrl;
             } else {
-                /* Goreceli dosya adi (orn: ByteFixRepairs2026_Orsay.m3u) */
-                while (rawUrl.charAt(0) === '/') {
-                    rawUrl = rawUrl.substring(1);
-                }
                 fullUrl = baseDir + rawUrl;
             }
 
@@ -134,6 +134,100 @@ window.OrsayIPTV.CrcList = (function () {
         }
 
         return entries;
+    }
+
+    function scanOrsayUsbM3u() {
+        if (typeof FileSystem === 'undefined') {
+            return [];
+        }
+        var fs = null;
+        try {
+            fs = new FileSystem();
+        } catch (e) {
+            return [];
+        }
+        if (!fs || typeof fs.readDir !== 'function') {
+            return [];
+        }
+
+        var dirs = ['lists', '/dtv/usb/sda1', '/dtv/usb/sda', '/dtv/usb/sdb1', '/dtv/usb/sdc1'];
+        var found = [];
+        var d;
+        var i;
+        var items;
+        var item;
+        var name;
+        var lower;
+        var fullPath;
+
+        for (d = 0; d < dirs.length; d++) {
+            try {
+                items = fs.readDir(dirs[d]);
+                if (!items || !items.length) {
+                    continue;
+                }
+                for (i = 0; i < items.length; i++) {
+                    item = items[i];
+                    name = (typeof item === 'string') ? item : (item && item.name ? item.name : '');
+                    if (!name) {
+                        continue;
+                    }
+                    lower = name.toLowerCase();
+                    if (lower.indexOf('.m3u') !== -1) {
+                        fullPath = dirs[d] + '/' + name;
+                        found.push({
+                            id: 'usb_' + (found.length + 1),
+                            label: deriveLabelFromUrl(name),
+                            badge: 'USB',
+                            url: fullPath
+                        });
+                    }
+                }
+            } catch (err) {}
+        }
+        return found;
+    }
+
+    function mergeEntryLists(primary, extra1, extra2) {
+        var out = [];
+        var seenUrls = {};
+        var seenLabels = {};
+
+        function addArr(arr) {
+            if (!arr || !arr.length) {
+                return;
+            }
+            var i;
+            var e;
+            var uKey;
+            var lKey;
+            for (i = 0; i < arr.length; i++) {
+                e = arr[i];
+                if (!e || !e.url) {
+                    continue;
+                }
+                uKey = String(e.url).toLowerCase();
+                lKey = trimStr(e.label).toLowerCase();
+                if (seenUrls[uKey] || (lKey && seenLabels[lKey])) {
+                    continue;
+                }
+                seenUrls[uKey] = true;
+                if (lKey) {
+                    seenLabels[lKey] = true;
+                }
+                out.push({
+                    id: 'crc_' + (out.length + 1),
+                    label: e.label,
+                    badge: e.badge || detectBadge(e.label, e.url),
+                    url: e.url
+                });
+            }
+        }
+
+        addArr(primary);
+        addArr(extra1);
+        addArr(extra2);
+        return out;
     }
 
     function fetchText(url, onSuccess, onError) {
@@ -176,33 +270,39 @@ window.OrsayIPTV.CrcList = (function () {
 
     function load(remoteUrl, localFallbackUrl, onDone) {
         var localPath = localFallbackUrl || 'lists/crclist.txt';
+        var usbFound = scanOrsayUsbM3u();
 
-        function tryLocal() {
-            fetchText(localPath, function (txt) {
-                onDone(parse(txt, localPath), 'local');
-            }, function () {
-                onDone([], 'none');
-            });
-        }
-
-        if (remoteUrl && isAbsoluteUrl(remoteUrl)) {
-            fetchText(remoteUrl, function (txt) {
-                var list = parse(txt, remoteUrl);
-                if (list.length > 0) {
-                    onDone(list, 'github');
-                } else {
-                    tryLocal();
-                }
-            }, function () {
-                tryLocal();
-            });
-        } else {
-            tryLocal();
-        }
+        fetchText(localPath, function (localTxt) {
+            var localEntries = parse(localTxt, localPath);
+            if (remoteUrl && isAbsoluteUrl(remoteUrl)) {
+                fetchText(remoteUrl, function (remoteTxt) {
+                    var remoteEntries = parse(remoteTxt, remoteUrl);
+                    var merged = mergeEntryLists(localEntries, usbFound, remoteEntries);
+                    onDone(merged, 'local+github');
+                }, function () {
+                    var mergedLocal = mergeEntryLists(localEntries, usbFound, []);
+                    onDone(mergedLocal, 'local');
+                });
+            } else {
+                onDone(mergeEntryLists(localEntries, usbFound, []), 'local');
+            }
+        }, function () {
+            if (remoteUrl && isAbsoluteUrl(remoteUrl)) {
+                fetchText(remoteUrl, function (remoteTxt) {
+                    var remoteEntries = parse(remoteTxt, remoteUrl);
+                    onDone(mergeEntryLists(usbFound, remoteEntries, []), 'github');
+                }, function () {
+                    onDone(mergeEntryLists(usbFound, [], []), usbFound.length ? 'usb' : 'none');
+                });
+            } else {
+                onDone(mergeEntryLists(usbFound, [], []), usbFound.length ? 'usb' : 'none');
+            }
+        });
     }
 
     return {
         parse: parse,
+        mergeEntryLists: mergeEntryLists,
         normalizeGitHubUrl: normalizeGitHubUrl,
         deriveLabelFromUrl: deriveLabelFromUrl,
         load: load

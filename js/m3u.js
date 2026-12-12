@@ -159,6 +159,32 @@ window.OrsayIPTV.M3U = (function () {
         return (u.indexOf('.m3u8') === -1 && u.indexOf('.ts') === -1 && u.indexOf('.mp4') === -1);
     }
 
+    function tryReadOrsayFile(path) {
+        if (typeof FileSystem === 'undefined') {
+            return null;
+        }
+        try {
+            var fs = new FileSystem();
+            var fp = null;
+            if (typeof fs.openFile === 'function') {
+                fp = fs.openFile(path, 'r');
+            }
+            if (!fp && typeof fs.openCommonFile === 'function') {
+                fp = fs.openCommonFile(path, 'r');
+            }
+            if (fp) {
+                var content = fp.readAll();
+                if (typeof fs.closeCommonFile === 'function') {
+                    try { fs.closeCommonFile(fp); } catch (e1) {}
+                } else if (typeof fs.closeFile === 'function') {
+                    try { fs.closeFile(fp); } catch (e2) {}
+                }
+                return content;
+            }
+        } catch (e) {}
+        return null;
+    }
+
     function fetchAndParse(url, onProgress, onSuccess, onError, depth) {
         depth = depth || 0;
         if (!url) {
@@ -166,8 +192,26 @@ window.OrsayIPTV.M3U = (function () {
             return;
         }
         var cleanUrl = trimStr(url);
+        var lowerUrl = cleanUrl.toLowerCase();
+        var isRemoteHttp = (lowerUrl.indexOf('http://') === 0 || lowerUrl.indexOf('https://') === 0);
+
         if (typeof onProgress === 'function') {
-            onProgress('M3U listesi indiriliyor...');
+            onProgress(isRemoteHttp ? 'M3U listesi indiriliyor...' : 'Yerel M3U dosyasi okunuyor...');
+        }
+
+        /* Orsay USB/yerel dosya yolu (/dtv/usb/...) */
+        if (!isRemoteHttp && cleanUrl.charAt(0) === '/') {
+            var localText = tryReadOrsayFile(cleanUrl);
+            if (localText && localText.length >= 10) {
+                parseAsync(localText, onProgress, function (channels) {
+                    if (!channels || channels.length === 0) {
+                        onError('Dosyada gecerli kanal bulunamadi.');
+                        return;
+                    }
+                    onSuccess(channels);
+                });
+                return;
+            }
         }
 
         var xhr = new XMLHttpRequest();
@@ -187,7 +231,10 @@ window.OrsayIPTV.M3U = (function () {
             done = true;
             clearTimeout(timer);
 
-            if (xhr.status >= 200 && xhr.status < 300) {
+            var okHttp = (xhr.status >= 200 && xhr.status < 300);
+            var okLocal = (!isRemoteHttp && xhr.status === 0 && xhr.responseText && xhr.responseText.length >= 10);
+
+            if (okHttp || okLocal) {
                 if (!xhr.responseText || xhr.responseText.length < 10) {
                     onError('M3U dosyasi bos geldi.');
                     return;
@@ -204,10 +251,10 @@ window.OrsayIPTV.M3U = (function () {
                     onSuccess(channels);
                 });
             } else if (xhr.status === 0) {
-                if (cleanUrl.toLowerCase().indexOf('https://') === 0) {
+                if (lowerUrl.indexOf('https://') === 0) {
                     onError('Baglanti engellendi. 2014 TV eski HTTPS/TLS sertifikalarini acamayabilir; "http://" link deneyin.');
                 } else {
-                    onError('Sunucuya ulasilamadi (Ag veya CORS hatasi).');
+                    onError('Dosyaya veya sunucuya ulasilamadi.');
                 }
             } else {
                 onError('Sunucu HTTP hatasi verdi: ' + xhr.status);
