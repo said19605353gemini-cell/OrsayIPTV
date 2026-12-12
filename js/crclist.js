@@ -150,7 +150,22 @@ window.OrsayIPTV.CrcList = (function () {
             return [];
         }
 
-        var dirs = ['lists', '/dtv/usb/sda1', '/dtv/usb/sda', '/dtv/usb/sdb1', '/dtv/usb/sdc1'];
+        var dirs = [
+            'lists',
+            '/dtv/usb/sda1',
+            '/dtv/usb/sda1/lists',
+            '/dtv/usb/sda1/OrsayIPTV/lists',
+            '/dtv/usb/sda',
+            '/dtv/usb/sda/lists',
+            '/dtv/usb/sda2',
+            '/dtv/usb/sdb1',
+            '/dtv/usb/sdb1/lists',
+            '/dtv/usb/sdb1/OrsayIPTV/lists',
+            '/dtv/usb/sdb',
+            '/dtv/usb/sdc1',
+            '/dtv/usb/sdc1/lists',
+            '/dtv/usb/sdc'
+        ];
         var found = [];
         var d;
         var i;
@@ -168,12 +183,15 @@ window.OrsayIPTV.CrcList = (function () {
                 }
                 for (i = 0; i < items.length; i++) {
                     item = items[i];
+                    if (item && item.isDir) {
+                        continue;
+                    }
                     name = (typeof item === 'string') ? item : (item && item.name ? item.name : '');
-                    if (!name) {
+                    if (!name || name.charAt(0) === '.') {
                         continue;
                     }
                     lower = name.toLowerCase();
-                    if (lower.indexOf('.m3u') !== -1) {
+                    if (lower.slice(-4) === '.m3u' || lower.slice(-5) === '.m3u8') {
                         fullPath = dirs[d] + '/' + name;
                         found.push({
                             id: 'usb_' + (found.length + 1),
