@@ -1,0 +1,13 @@
+# OrsayIPTV Dinamik M3U Listesi (crclist.txt)
+# GitHub uzerinden bu dosyaya eklediginiz her M3U linki, uygulama acilisinda
+# otomatik olarak ayri bir KARE BUTON olarak ekrana eklenir.
+#
+# Desteklenen satir bicimleri:
+#   1) Buton Adi|https://...liste.m3u
+#   2) https://...liste.m3u
+#   3) dosya.m3u  (ayni lists/ klasorundeki dosya icin)
+
+ByteFix Orsay|ByteFixRepairs2026_Orsay.m3u
+Kick + Twitch + TV|http://tr-tv.merihfiliz.workers.dev/tr-tv.m3u
+Free-TV Turkey|https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_turkey.m3u8
+Zek TR IPTV|https://gist.githubusercontent.com/zek/209bcd5888473014d4cc5d82390e7d56/raw/2f5739e421d1ee20a87c53330fa41c8c22c9429c/turkiye-origin-iptv.m3u

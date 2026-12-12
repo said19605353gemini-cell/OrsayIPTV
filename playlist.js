@@ -8,6 +8,8 @@
 window.ORSAY_IPTV_CONFIG = {
     defaultMode: 'demo',
     qualityMode: 'balanced',
+    crclistUrl: 'https://raw.githubusercontent.com/said19605353gemini-cell/OrsayIPTV/main/lists/crclist.txt',
+    localCrclistUrl: 'lists/crclist.txt',
     presetKickUrl: 'http://tr-tv.merihfiliz.workers.dev/tr-tv.m3u',
     m3uUrl: 'https://gist.githubusercontent.com/ByteFixRepairs/194e9e3a08075befa1703f02d4af82ad/raw/ByteFixRepairsTurkIPTV.m3u',
     xtream: {

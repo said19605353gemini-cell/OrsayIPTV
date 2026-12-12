@@ -138,60 +138,118 @@ html, body {
     vertical-align: middle;
 }
 
-/* ---------------- UST HIZLI KAYNAK BUTONLARI ---------------- */
+/* ---------------- UST DINAMIK KARE LISTE BUTONLARI ---------------- */
 #sourceBar {
     position: absolute;
     left: 0;
     top: 64px;
     width: 700px;
-    height: 48px;
+    height: 92px;
     background-color: #0b1322;
     border-bottom: 2px solid #1c2a42;
     border-right: 2px solid #1c2a42;
-    padding: 6px 10px 0 10px;
-}
-
-.src-btn {
-    display: inline-block;
-    width: 162px;
-    height: 34px;
-    line-height: 30px;
-    margin-right: 8px;
-    text-align: center;
-    background-color: #162238;
-    border: 2px solid #2b4063;
-    border-radius: 5px;
-    font-size: 15px;
-    font-weight: bold;
-    color: #b7cae0;
-    cursor: pointer;
-    white-space: nowrap;
+    padding: 7px 10px 0 10px;
     overflow: hidden;
 }
 
-#srcBtn3 {
+.tile-list {
+    position: relative;
+    width: 680px;
+    height: 80px;
+    overflow: hidden;
+}
+
+.src-tile {
+    display: inline-block;
+    width: 88px;
+    height: 76px;
+    margin-right: 9px;
+    padding: 6px 5px;
+    text-align: center;
+    background-color: #152238;
+    border: 2px solid #2b4063;
+    border-radius: 7px;
+    color: #c2d4eb;
+    cursor: pointer;
+    vertical-align: top;
+    overflow: hidden;
+}
+
+.src-tile.is-last-visible {
     margin-right: 0;
 }
 
-.src-btn.is-active {
+.src-tile.is-active {
     background-color: #183d5e;
     border-color: #3693cc;
     color: #ffffff;
 }
 
-.src-btn.is-focused {
+.src-tile.is-focused {
     background-color: #00669c;
     border-color: #00e1ff;
     color: #ffffff;
 }
 
+.tile-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    background-color: #0e1729;
+    border: 1px solid #35507a;
+    color: #6bc6ff;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.src-tile.is-active .tile-badge {
+    background-color: #00a8e8;
+    border-color: #00a8e8;
+    color: #06101c;
+}
+
+.src-tile.is-focused .tile-badge {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #004e78;
+}
+
+.tile-label {
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 16px;
+    height: 32px;
+    overflow: hidden;
+    word-wrap: break-word;
+}
+
+.tile-arrow {
+    position: absolute;
+    top: 30px;
+    width: 14px;
+    height: 30px;
+    line-height: 28px;
+    background-color: #070d18;
+    color: #00c2ff;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    border-radius: 3px;
+    opacity: 0.9;
+}
+
+.tile-arrow-left  { left: 1px; }
+.tile-arrow-right { right: 1px; }
+
 /* ---------------- SOL KATEGORI PANELI ---------------- */
 #catPanel {
     position: absolute;
     left: 0;
-    top: 112px;
+    top: 156px;
     width: 280px;
-    height: 556px;
+    height: 512px;
     background-color: #101726;
     border-right: 2px solid #1c2a42;
 }
@@ -200,17 +258,17 @@ html, body {
 #chanPanel {
     position: absolute;
     left: 280px;
-    top: 112px;
+    top: 156px;
     width: 420px;
-    height: 556px;
+    height: 512px;
     background-color: #141d30;
     border-right: 2px solid #1c2a42;
 }
 
 .panel-header {
     position: relative;
-    height: 44px;
-    padding: 11px 18px 0 18px;
+    height: 42px;
+    padding: 10px 18px 0 18px;
     background-color: #0e1524;
     border-bottom: 1px solid #1e2d47;
 }
@@ -230,7 +288,7 @@ html, body {
 .panel-count {
     position: absolute;
     right: 16px;
-    top: 11px;
+    top: 10px;
     font-size: 15px;
     color: #8ea3c2;
 }
@@ -238,7 +296,7 @@ html, body {
 .search-pill {
     position: absolute;
     right: 14px;
-    top: 9px;
+    top: 8px;
     padding: 3px 10px;
     background-color: #7d1d1d;
     border: 1px solid #e53935;
@@ -255,8 +313,8 @@ html, body {
 .virtual-list {
     position: relative;
     width: 100%;
-    height: 508px;
-    padding: 5px 14px 5px 10px;
+    height: 466px;
+    padding: 4px 14px 4px 10px;
     overflow: hidden;
 }
 
@@ -264,9 +322,9 @@ html, body {
 .scroll-track {
     position: absolute;
     right: 4px;
-    top: 50px;
+    top: 48px;
     width: 5px;
-    height: 498px;
+    height: 456px;
     background-color: #1b273e;
     border-radius: 3px;
 }
