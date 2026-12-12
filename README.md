@@ -8,8 +8,8 @@
 
 ## Öne Çıkan Özellikler
 
-- **Kutudan Çıktığı Gibi 117 Ücretsiz Türk TV Kanalı:** İlk açılışta hiçbir ayar gerektirmeden `http://` + 720p uyumlu şifresiz kanallar hazır gelir.
-- **Üst Hızlı Kaynak Butonları:** Ekranın üstündeki **`TR TV (117)`**, **`Kick + Twitch + TV`**, **`M3U / Xtream`** ve **`+ Manuel Ekle`** butonlarıyla tek tıkla / tek `OK` tuşuyla listeler arasında geçiş yapabilirsiniz.
+- **Kutudan Çıktığı Gibi 113 Ücretsiz Türk TV Kanalı:** İlk açılışta hiçbir ayar gerektirmeden `http://` + HLS v3 (MPEG-TS) uyumlu şifresiz kanallar hazır gelir.
+- **Üst Hızlı Kaynak Butonları:** Ekranın üstündeki **`TR TV (113)`**, **`Kick + Twitch + TV`**, **`M3U / Xtream`** ve **`+ Manuel Ekle`** butonlarıyla tek tıkla / tek `OK` tuşuyla listeler arasında geçiş yapabilirsiniz.
 - **M3U / M3U8 URL Desteği:** Büyük kanallı listelerde TV'yi dondurmayan parçalı (chunked) M3U ayrıştırıcı (`group-title`, `#EXTGRP`, `tvg-name`, `tvg-logo`, yönlendirmeli M3U desteği).
 - **Xtream Codes API Desteği:** Sunucu adresi + Kullanıcı adı + Şifre ile otomatik kategori ve canlı kanal çekme (`HLS .m3u8` ve `MPEG-TS .ts` seçimi).
 - **Sanal Liste (Virtual Scroll) Mimarisi:** 10.000+ kanallı listelerde bile yalnızca görünen satırları (11 kategori + 10 kanal DOM yuvası) güncelleyerek 2014 TV RAM sınırına takılmadan akıcı çalışır.
@@ -19,11 +19,11 @@
 
 ---
 
-## Dahili Ücretsiz Kanallar (117 Kanal)
+## Dahili Ücretsiz Kanallar (113 Kanal)
 
-Uygulama varsayılan `Ucretsiz TV (TR)` modunda 2014 Samsung Orsay (`http://`) uyumlu **117 adet** Türk ve uluslararası şifresiz kanalla açılır (Ulusal, Haber, Spor, Belgesel, Eğlence, Müzik, Çocuk, Dini, Kültür, Genel ve Yurt Dışı kategorileri).
+Uygulama varsayılan `Ucretsiz TV (TR)` modunda 2014 Samsung Orsay (`http://` + HLS v3) uyumlu **113 adet** Türk ve uluslararası şifresiz kanalla açılır (`ByteFixRepairs2026`, `Free-TV/IPTV` ve `Zek` listelerinden ayıklanmış; ayri ses izi/HLS v7 fMP4 nedeniyle ses codec hatası veren kanallar temizlenmiştir).
 
-Öne çıkan kanallardan bazıları: `TRT 1`, `ATV`, `Star TV`, `Kanal D`, `Now TV`, `TV8`, `Kanal 7`, `A2`, `TEVE2`, `Beyaz TV`, `TRT Haber`, `NTV`, `Halk TV`, `A Haber`, `CNBC-E`, `TBMM TV`, `TRT Spor`, `TRT Spor Yıldız`, `A Spor`, `HT Spor`, `TRT Belgesel`, `TRT 2`, `TRT Çocuk`, `Minika Çocuk`, `Minika Go`, `TRT Müzik`, `Dream Türk`, `Power TV`, `Powertürk TV`.
+Öne çıkan kanallardan bazıları: `TRT 1`, `ATV`, `Star TV`, `Kanal D`, `Now TV`, `TV8`, `Kanal 7`, `A2`, `TEVE2`, `Beyaz TV`, `TRT Haber`, `NTV`, `Halk TV`, `A Haber`, `CNBC-E`, `TBMM TV`, `TRT Spor`, `TRT Spor Yıldız`, `A Spor`, `HT Spor`, `TRT Belgesel`, `TRT 2`, `TRT Çocuk`, `Minika Çocuk`, `Minika Go`, `TRT Müzik`, `KRAL Pop TV`, `Dream Türk`, `Power TV`, `TRT EBA İlkokul`, `TRT EBA Lise`.
 
 > **Not:** Kanallar 2014 Samsung Orsay TV'nin eski TLS sınırlamalarına takılmaması için `http://` HLS akışlarıyla eklenmiştir. İleride bir yayıncı linki değişirse `playlist.js` dosyasından güncelleyebilir veya kendi M3U/Xtream listenizi girebilirsiniz.
 
@@ -153,7 +153,7 @@ OrsayIPTV/
 ├── index.html          # Orsay Common.API scriptleri, SEF/NNavi nesneleri, HTML iskeleti
 ├── config.xml          # Samsung Orsay SDK widget manifesti (1280x720)
 ├── widget.info         # Alpha blending ve çözünürlük tanımı
-├── playlist.js         # Ön tanımlı 117 TR kanal ve M3U/Xtream ayar şablonu
+├── playlist.js         # Ön tanımlı 113 TR kanal ve M3U/Xtream ayar şablonu
 ├── css/
 │   └── main.css        # 1280x720 sabit arayüz; video bölgesi donanım için şeffaftır
 ├── js/

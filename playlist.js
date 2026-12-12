@@ -1,13 +1,9 @@
 /**
  * Orsay IPTV - On Tanimli Kaynak ve Liste Ayarlari (Saf ES5)
  *
- * ByteFixRepairs2026.m3u listesinden 2014 Samsung Orsay TV (http:// + 720p) uyumlu
- * olarak dogrulanmis 117 adet canli TV kanali dahili olarak yuklu gelir.
- *
- * TV uzerinden Mavi (D) tusuna basarak:
- * - Kendi M3U veya Xtream Codes listenizi girebilir,
- * - "Manuel Ekle" sekmesinden tek tek kanal ekleyebilir,
- * - "HLS Kalite Limiti" ile Wi-Fi hiziniza gore tampon/bit hizi ayarlayabilirsiniz.
+ * ByteFixRepairs2026 + Free-TV/IPTV + Zek Gist kaynaklarindan 2014 Samsung Orsay TV
+ * (http:// + HLS v3 MPEG-TS) uyumlu olarak dogrulanmis 113 adet canli TV kanali icerir.
+ * Ayri ses izi (SPLIT_AUDIO) / fMP4 (HLS v7) iceren uyumsuz kanallar cikarilmistir.
  */
 window.ORSAY_IPTV_CONFIG = {
     defaultMode: 'demo',
@@ -226,618 +222,590 @@ window.ORSAY_IPTV_CONFIG = {
         },
         {
             id: 'tr_30',
-            name: 'Film Screen HD',
-            group: 'Film',
-            url: 'http://edge-e3.evrideo.tv/f2dcbecf-5af0-47db-a82e-032112050a23_1000027346_HLS/manifest.m3u8',
-            logo: ''
-        },
-        {
-            id: 'tr_31',
             name: 'Dizi TV',
             group: 'Film',
             url: 'http://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/dizi-tv/playlist/0.m3u8',
             logo: ''
         },
         {
-            id: 'tr_32',
+            id: 'tr_31',
             name: 'Luys TV',
             group: 'Kultur',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtpayqrfkgirxelive/broadcast_5e91c5ac96898.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_33',
+            id: 'tr_32',
             name: 'Kanal Urfa',
             group: 'Kultur',
             url: 'http://edge1.socialsmart.tv/kanalurfa/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_34',
+            id: 'tr_33',
             name: 'Metropol TV',
             group: 'Kultur',
             url: 'http://edge1.socialsmart.tv/metropoltv/smil/metropoltv/bant1/chunks.m3u8?app=supersatforum',
             logo: ''
         },
         {
-            id: 'tr_35',
+            id: 'tr_34',
             name: 'UrFanatik TV',
             group: 'Kultur',
             url: 'http://live.artidijitalmedya.com/artidijital_urfanatiktv/urfanatiktv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_36',
+            id: 'tr_35',
             name: 'Fortuna TV',
             group: 'Yasam Tarzi',
             url: 'http://edge1.socialsmart.tv/ftvturk/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_37',
+            id: 'tr_36',
             name: 'Aksu TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_aksutv/aksutv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_38',
+            id: 'tr_37',
             name: 'Er TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_ertv_new/ertv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_39',
+            id: 'tr_38',
             name: 'ES TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_estv/estv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_40',
+            id: 'tr_39',
             name: 'ETV Kayseri',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_etv/etv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_41',
+            id: 'tr_40',
             name: 'ETV Manisa',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/manisaetv/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_42',
+            id: 'tr_41',
             name: 'Hunat TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_hunattv/hunattv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_43',
+            id: 'tr_42',
             name: 'Icel TV',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/iceltv/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_44',
+            id: 'tr_43',
             name: 'Kanal 12',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kanal12/kanal12/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_45',
+            id: 'tr_44',
             name: 'Kanal 15',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kanal15/kanal15/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_46',
+            id: 'tr_45',
             name: 'Kanal 23',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kanal23/kanal23/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_47',
+            id: 'tr_46',
             name: 'Kanal 26',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kanal26/kanal26/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_48',
+            id: 'tr_47',
             name: 'Kanal 32',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/kanal32/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_49',
+            id: 'tr_48',
             name: 'Kanal 33',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/kanal33/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_50',
+            id: 'tr_49',
             name: 'KANAL 58',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kanal58/kanal58/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_51',
+            id: 'tr_50',
             name: 'Kanal Firat',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kanalfirat/kanalfirat/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_52',
+            id: 'tr_51',
             name: 'Kanal V',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kanalv/kanalv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_53',
+            id: 'tr_52',
             name: 'Kay TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kaytv/kaytv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_54',
+            id: 'tr_53',
             name: 'Kent Türk TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_kentturktv/kentturktv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_55',
+            id: 'tr_54',
             name: 'Kocaeli TV',
             group: 'Genel',
             url: 'http://edge.taksimbilisim.com/kocaelitv/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_56',
+            id: 'tr_55',
             name: 'Konya Olay TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_konyaolaytv/konyaolaytv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_57',
+            id: 'tr_56',
             name: 'Line TV',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/linetv/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_58',
+            id: 'tr_57',
             name: 'Mavi Karadeniz MK TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_mavikaradeniz/mavikaradeniz/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_59',
+            id: 'tr_58',
             name: 'Mercan TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_mercantv/mercantv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_60',
+            id: 'tr_59',
             name: 'MTurk TV',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/muglaturk/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_61',
+            id: 'tr_60',
             name: 'Ton TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_tontv/tontv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_62',
+            id: 'tr_61',
             name: 'TV 1',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/tv1/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_63',
+            id: 'tr_62',
             name: 'TV 41',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_tv41/tv41/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_64',
+            id: 'tr_63',
             name: 'TV 52',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/tv52/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_65',
+            id: 'tr_64',
             name: 'TV 264',
             group: 'Genel',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtdxkkitgbrckilive/broadcast_5ee244263fd6d.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_66',
+            id: 'tr_65',
             name: 'Urfa Natik TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_urfanatiktv/urfanatiktv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_67',
+            id: 'tr_66',
             name: 'Van 65 TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_van65/van65/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_68',
-            name: 'ATV Alanya',
-            group: 'Genel',
-            url: 'http://cdn-alanyatv.yayin.com.tr/alanyatv/alanyatv/playlist.m3u8',
-            logo: ''
-        },
-        {
-            id: 'tr_69',
+            id: 'tr_67',
             name: 'Cay TV',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/caytv/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_70',
+            id: 'tr_68',
             name: 'Sun RTV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_sunrtv/sunrtv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_71',
+            id: 'tr_69',
             name: 'Deniz Postası TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_denizpostasi/denizpostasi/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_72',
+            id: 'tr_70',
             name: 'Altas TV',
             group: 'Genel',
             url: 'http://edge1.socialsmart.tv/altastv/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_73',
+            id: 'tr_71',
             name: 'Anadolu Net TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_anadolunet/anadolunet/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_74',
+            id: 'tr_72',
             name: 'ARAS TV',
             group: 'Genel',
             url: 'http://1.rtmp.org/tv217/yayin.stream/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_75',
+            id: 'tr_73',
             name: 'Afroturk TV',
             group: 'Genel',
             url: 'http://edge.socialsmart.tv/naturaltv/bant1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_76',
+            id: 'tr_74',
             name: 'Olay Turk TV',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_olayturk/olayturk/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_77',
+            id: 'tr_75',
             name: 'Sat 7 Turk',
             group: 'Genel',
             url: 'http://live.artidijitalmedya.com/artidijital_sat7turk/sat7turk/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_78',
+            id: 'tr_76',
             name: 'Mekke TV Canli',
             group: 'Dini',
             url: 'http://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_79',
+            id: 'tr_77',
             name: 'Medine TV',
             group: 'Dini',
             url: 'http://cdn-globecast.akamaized.net/live/eds/saudi_sunnah/hls_roku/saudi_sunnah-avc1_600000=2-mp4a_145600_ara=3.m3u8',
             logo: ''
         },
         {
-            id: 'tr_80',
+            id: 'tr_78',
             name: 'Semarkand TV',
             group: 'Dini',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtisvwurbfcyslive/broadcast_58d915bd40efc.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_81',
+            id: 'tr_79',
             name: 'Vav TV',
             group: 'Dini',
             url: 'http://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/kltr-sanat-tv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_82',
+            id: 'tr_80',
             name: 'Ikra (Diyar) TV',
             group: 'Dini',
             url: 'http://live.artidijitalmedya.com/artidijital_diyartv/diyartv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_83',
-            name: 'Rehber TV',
-            group: 'Dini',
-            url: 'http://cdn4.yayin.com.tr/rehbertv/tracks-v1a1/mono.m3u8',
-            logo: ''
-        },
-        {
-            id: 'tr_84',
+            id: 'tr_81',
             name: 'Mukabele TV',
             group: 'Dini',
             url: 'http://playlist.fasttvcdn.com/pl/rfrk9821hdy9dayo8wfyha/mukabele-tv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_85',
+            id: 'tr_82',
             name: 'A Spor',
             group: 'Spor',
             url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor_720p.m3u8',
             logo: ''
         },
         {
-            id: 'tr_86',
+            id: 'tr_83',
             name: 'TRT Spor Yildiz',
             group: 'Spor',
             url: 'http://tv-trtspor2.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
-            id: 'tr_87',
+            id: 'tr_84',
             name: 'HT Spor',
             group: 'Spor',
             url: 'http://ciner-live.ercdn.net/htspor/htspor.m3u8',
             logo: ''
         },
         {
-            id: 'tr_88',
+            id: 'tr_85',
             name: 'Ekol Sports',
             group: 'Spor',
             url: 'http://ekoltv-live.ercdn.net/ekolsport/ekolsport.m3u8',
             logo: ''
         },
         {
-            id: 'tr_89',
+            id: 'tr_86',
             name: 'TJK TV',
             group: 'Spor',
             url: 'http://tjktv-live.tjk.org/tjktv.m3u8',
             logo: ''
         },
         {
-            id: 'tr_90',
+            id: 'tr_87',
             name: 'TRT Muzik',
             group: 'Muzik',
             url: 'http://tv-trtmuzik.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
-            id: 'tr_91',
+            id: 'tr_88',
             name: 'Power TV',
             group: 'Muzik',
             url: 'http://live.artidijitalmedya.com/artidijital_powertv/powertv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_92',
+            id: 'tr_89',
             name: 'Powerturk TV',
             group: 'Muzik',
             url: 'http://live.artidijitalmedya.com/artidijital_powerturktv/powerturktv/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_93',
+            id: 'tr_90',
             name: 'Powerturk Taptaze',
             group: 'Muzik',
             url: 'http://livetv.powerapp.com.tr/pturktaptaze/taptaze.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_94',
+            id: 'tr_91',
             name: 'Powerturk Slow',
             group: 'Muzik',
             url: 'http://livetv.powerapp.com.tr/pturkslow/slow.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_95',
+            id: 'tr_92',
             name: 'Powerturk Akustik',
             group: 'Muzik',
             url: 'http://livetv.powerapp.com.tr/pturkakustik/akustik.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_96',
+            id: 'tr_93',
             name: 'Power Love',
             group: 'Muzik',
             url: 'http://livetv.powerapp.com.tr/plove/love.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_97',
+            id: 'tr_94',
             name: 'Power Dance',
             group: 'Muzik',
             url: 'http://livetv.powerapp.com.tr/dance/dance.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_98',
+            id: 'tr_95',
             name: 'Number 1 TV',
             group: 'Muzik',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e17cd59e8b.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_99',
+            id: 'tr_96',
             name: 'Number 1 Turk',
             group: 'Muzik',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/broadcast_5c9e187770143.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_100',
+            id: 'tr_97',
             name: 'Number 1 Dance',
             group: 'Muzik',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e2aa8acf44_1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_101',
+            id: 'tr_98',
             name: 'Number 1 Damar',
             group: 'Muzik',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e198784bdc_1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_102',
+            id: 'tr_99',
             name: 'Number 1 Ask',
             group: 'Muzik',
             url: 'http://b01c02nl.mediatriple.net/videoonlylive/mtkgeuihrlfwlive/u_stream_5c9e18f9cea15_1/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_103',
+            id: 'tr_100',
             name: 'Dream Turk',
             group: 'Muzik',
             url: 'http://live.duhnet.tv/S2/HLS_LIVE/dreamturknp/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_104',
-            name: 'Disney Jr.',
-            group: 'Cocuk',
-            url: 'http://saran-live.ercdn.net/disneyjunior/index.m3u8',
-            logo: ''
-        },
-        {
-            id: 'tr_105',
+            id: 'tr_101',
             name: 'Minika Cocuk',
             group: 'Cocuk',
             url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/minikago_cocuk/minikago_cocuk_720p.m3u8',
             logo: ''
         },
         {
-            id: 'tr_106',
+            id: 'tr_102',
             name: 'TRT Cocuk',
             group: 'Cocuk',
             url: 'http://tv-trtcocuk.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
-            id: 'tr_107',
+            id: 'tr_103',
             name: 'TRT Diyanet Cocuk',
             group: 'Cocuk',
             url: 'http://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8',
             logo: ''
         },
         {
-            id: 'tr_108',
-            name: 'Baby TV',
-            group: 'Cocuk - Yurt Disi',
-            url: 'http://saran-live.ercdn.net/babytv/index.m3u8',
-            logo: ''
-        },
-        {
-            id: 'tr_109',
+            id: 'tr_104',
             name: 'Euro D',
             group: 'Ulusal - Yurt Disi',
             url: 'http://live.duhnet.tv/S2/HLS_LIVE/eurodnp/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_110',
-            name: 'NDR TV',
-            group: 'Yurt Disi',
-            url: 'http://mcdn.ndr.de/ndr/hls/ndr_fs/ndr_nds/master.m3u8',
-            logo: ''
-        },
-        {
-            id: 'tr_111',
-            name: 'Tagesschau TV',
-            group: 'Yurt Disi',
-            url: 'http://tagesschau-live.ard-mcdn.de/tagesschau/live/hls/de/master.m3u8',
-            logo: ''
-        },
-        {
-            id: 'tr_112',
+            id: 'tr_105',
             name: 'Mekameleen TV',
             group: 'Yurt Disi',
             url: 'http://mn-nl.mncdn.com/mekameleen/smil:mekameleentv.smil/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_113',
+            id: 'tr_106',
             name: 'Elsharq TV',
             group: 'Yurt Disi',
             url: 'http://mn-nl.mncdn.com/elsharq_live/live/playlist.m3u8',
             logo: ''
         },
         {
-            id: 'tr_114',
+            id: 'tr_107',
             name: 'Syria TV',
             group: 'Yurt Disi',
             url: 'http://live.kwikmotion.com/syriatvlive/syriatv.smil/playlist_dvr.m3u8',
             logo: ''
         },
         {
-            id: 'tr_115',
+            id: 'tr_108',
             name: 'TRT World',
             group: 'Yurt Disi',
             url: 'http://tv-trtworld.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         },
         {
-            id: 'tr_116',
+            id: 'tr_109',
             name: 'A Haber',
             group: 'Haber',
             url: 'http://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/ahaber/ahaber_720p.m3u8',
             logo: ''
         },
         {
-            id: 'tr_117',
+            id: 'tr_110',
             name: 'TRT Spor',
             group: 'Spor',
             url: 'http://tv-trtspor1.medya.trt.com.tr/master_720.m3u8',
+            logo: ''
+        },
+        {
+            id: 'tr_111',
+            name: 'KRAL Pop TV',
+            group: 'Muzik',
+            url: 'http://dogus-live.daioncdn.net/kralpoptv/playlist.m3u8',
+            logo: ''
+        },
+        {
+            id: 'tr_112',
+            name: 'TRT EBA Ilkokul',
+            group: 'Egitim',
+            url: 'http://tv-e-okul00.medya.trt.com.tr/master_720.m3u8',
+            logo: ''
+        },
+        {
+            id: 'tr_113',
+            name: 'TRT EBA Lise',
+            group: 'Egitim',
+            url: 'http://tv-e-okul02.medya.trt.com.tr/master_720.m3u8',
             logo: ''
         }
     ]
