@@ -54,10 +54,17 @@ function buildPackage(pcIp) {
         }
     });
 
-    /* Windows .NET ZipFile ile temiz zip olustur (config.xml dogrudan zip kokunde!) */
+    /* Windows .NET ZipFile ile POSIX (/) yol ayiricili temiz zip olustur (config.xml dogrudan zip kokunde!) */
     var psCmd =
+        'Add-Type -AssemblyName System.IO.Compression; ' +
         'Add-Type -AssemblyName System.IO.Compression.FileSystem; ' +
-        "[System.IO.Compression.ZipFile]::CreateFromDirectory('" + stageDir.replace(/'/g, "''") + "', '" + ZIP_PATH.replace(/'/g, "''") + "')";
+        "$src = '" + stageDir.replace(/'/g, "''") + "'; " +
+        "$dst = '" + ZIP_PATH.replace(/'/g, "''") + "'; " +
+        '$zip = [System.IO.Compression.ZipFile]::Open($dst, [System.IO.Compression.ZipArchiveMode]::Create); ' +
+        'Get-ChildItem -LiteralPath $src -Recurse -File | ForEach-Object { ' +
+        '$rel = $_.FullName.Substring($src.Length + 1).Replace([char]92, [char]47); ' +
+        '[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel) | Out-Null }; ' +
+        '$zip.Dispose()';
     execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', psCmd], { stdio: 'inherit' });
 
     fs.rmSync(stageDir, { recursive: true, force: true });
@@ -77,7 +84,7 @@ function buildPackage(pcIp) {
         '</rsp>\n';
 
     fs.writeFileSync(XML_PATH, xml, 'utf8');
-    return { zipSize: zipSize, xml: xml };
+    return { zipSize: zipSize, xml: xml, xmlSize: Buffer.byteLength(xml, 'utf8') };
 }
 
 if (require.main === module) {
@@ -86,21 +93,27 @@ if (require.main === module) {
 
     var server = http.createServer(function (req, res) {
         var remote = String(req.socket.remoteAddress || '').replace(/^::ffff:/, '');
-        console.log('[' + new Date().toLocaleTimeString() + '] ' + remote + ' -> ' + req.method + ' ' + req.url);
+        var reqPath = String(req.url || '/').split('?')[0];
+        var status = 200;
 
-        if (req.url === '/widgetlist.xml') {
-            res.writeHead(200, { 'Content-Type': 'text/xml; charset=utf-8' });
+        if (reqPath === '/widgetlist.xml') {
+            res.writeHead(200, {
+                'Content-Type': 'text/xml; charset=utf-8',
+                'Content-Length': info.xmlSize
+            });
             fs.createReadStream(XML_PATH).pipe(res);
-        } else if (req.url === '/OrsayIPTV.zip') {
+        } else if (reqPath === '/OrsayIPTV.zip') {
             res.writeHead(200, {
                 'Content-Type': 'application/zip',
                 'Content-Length': info.zipSize
             });
             fs.createReadStream(ZIP_PATH).pipe(res);
         } else {
+            status = 404;
             res.writeHead(404);
             res.end('Not found');
         }
+        console.log('[' + new Date().toLocaleTimeString() + '] ' + remote + ' -> ' + req.method + ' ' + req.url + ' [' + status + ']');
     });
 
     server.on('error', function (err) {
