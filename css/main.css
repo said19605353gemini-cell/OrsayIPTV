@@ -1,0 +1,1045 @@
+/* ==========================================================================
+   Orsay IPTV - Samsung 2014 H-Serisi (UE48H5203AWXTK) CSS
+   Saf Orsay WebKit uyumlu: CSS Grid / var() / gap YOK.
+   KRITIK KURAL: html, body, #app ve #previewBox arka plani SEFFAF olmalidir,
+   cunku Orsay donanim video katmani HTML sayfasinin arkasinda render edilir.
+   ========================================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+html, body {
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background-color: transparent;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #eef3fa;
+}
+
+#anchor {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+#app {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    background-color: transparent;
+}
+
+/* PC Tarayici Test Oynaticisi */
+#html5Video {
+    position: absolute;
+    left: 700px;
+    top: 64px;
+    width: 560px;
+    height: 316px;
+    z-index: 1;
+    background-color: #000000;
+    display: none;
+}
+
+#mainUi {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    z-index: 10;
+    background-color: transparent;
+}
+
+/* ---------------- UST BASLIK ---------------- */
+#headerBar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 64px;
+    background-color: #0c1220;
+    border-bottom: 2px solid #1d2b44;
+}
+
+.header-left {
+    position: absolute;
+    left: 24px;
+    top: 14px;
+    height: 36px;
+}
+
+.brand-badge {
+    display: inline-block;
+    background-color: #00a8e8;
+    color: #06101c;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 5px 11px;
+    border-radius: 4px;
+    vertical-align: middle;
+    letter-spacing: 1px;
+}
+
+.brand-title {
+    display: inline-block;
+    font-size: 23px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-left: 12px;
+    vertical-align: middle;
+    letter-spacing: 0.5px;
+}
+
+.source-badge {
+    display: inline-block;
+    margin-left: 14px;
+    padding: 4px 10px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #9ed8ff;
+    background-color: #16243d;
+    border: 1px solid #2b446e;
+    border-radius: 4px;
+    vertical-align: middle;
+}
+
+.header-right {
+    position: absolute;
+    right: 24px;
+    top: 16px;
+    height: 32px;
+    text-align: right;
+}
+
+.header-stats {
+    display: inline-block;
+    font-size: 18px;
+    color: #9bb0cc;
+    margin-right: 22px;
+    vertical-align: middle;
+}
+
+.clock-text {
+    display: inline-block;
+    font-size: 22px;
+    font-weight: bold;
+    color: #ffffff;
+    vertical-align: middle;
+}
+
+/* ---------------- SOL KATEGORI PANELI ---------------- */
+#catPanel {
+    position: absolute;
+    left: 0;
+    top: 64px;
+    width: 280px;
+    height: 604px;
+    background-color: #101726;
+    border-right: 2px solid #1c2a42;
+}
+
+/* ---------------- ORTA KANAL PANELI ---------------- */
+#chanPanel {
+    position: absolute;
+    left: 280px;
+    top: 64px;
+    width: 420px;
+    height: 604px;
+    background-color: #141d30;
+    border-right: 2px solid #1c2a42;
+}
+
+.panel-header {
+    position: relative;
+    height: 48px;
+    padding: 13px 18px 0 18px;
+    background-color: #0e1524;
+    border-bottom: 1px solid #1e2d47;
+}
+
+.panel-title {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: bold;
+    color: #6bc6ff;
+    letter-spacing: 1px;
+    max-width: 260px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.panel-count {
+    position: absolute;
+    right: 16px;
+    top: 13px;
+    font-size: 15px;
+    color: #8ea3c2;
+}
+
+.search-pill {
+    position: absolute;
+    right: 14px;
+    top: 11px;
+    padding: 3px 10px;
+    background-color: #7d1d1d;
+    border: 1px solid #e53935;
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: bold;
+    max-width: 170px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.virtual-list {
+    position: relative;
+    width: 100%;
+    height: 550px;
+    padding: 6px 14px 6px 10px;
+    overflow: hidden;
+}
+
+/* Kaydirma Cubugu */
+.scroll-track {
+    position: absolute;
+    right: 4px;
+    top: 56px;
+    width: 5px;
+    height: 536px;
+    background-color: #1b273e;
+    border-radius: 3px;
+}
+
+.scroll-thumb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 5px;
+    height: 60px;
+    background-color: #00b4d8;
+    border-radius: 3px;
+}
+
+/* Kategori Satirlari (11 slot x 48px = 528px) */
+.cat-row {
+    position: relative;
+    height: 46px;
+    margin-bottom: 2px;
+    padding: 0 12px;
+    border-radius: 5px;
+    border: 2px solid transparent;
+    color: #c2d0e3;
+    overflow: hidden;
+}
+
+.cat-row-name {
+    display: inline-block;
+    width: 185px;
+    font-size: 19px;
+    line-height: 42px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.cat-row-count {
+    position: absolute;
+    right: 10px;
+    top: 11px;
+    font-size: 15px;
+    color: #7990b0;
+}
+
+.cat-row.is-selected {
+    background-color: #1a2942;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.cat-row.is-focused {
+    background-color: #004c75;
+    border-color: #00c2ff;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.cat-row.is-focused .cat-row-count {
+    color: #c7ecff;
+}
+
+/* Kanal Satirlari (10 slot x 54px = 540px) */
+.chan-row {
+    position: relative;
+    height: 52px;
+    margin-bottom: 2px;
+    padding: 0 12px;
+    border-radius: 5px;
+    border: 2px solid transparent;
+    color: #d6e1f0;
+    overflow: hidden;
+}
+
+.chan-num {
+    display: inline-block;
+    width: 48px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #6d86a8;
+    line-height: 48px;
+    vertical-align: middle;
+}
+
+.chan-name {
+    display: inline-block;
+    width: 280px;
+    font-size: 20px;
+    line-height: 48px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+}
+
+.chan-fav {
+    position: absolute;
+    right: 34px;
+    top: 12px;
+    font-size: 20px;
+    color: #f5b82e;
+}
+
+.chan-play-dot {
+    position: absolute;
+    right: 12px;
+    top: 17px;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background-color: #2ecc71;
+}
+
+.chan-row.is-playing {
+    background-color: #16303d;
+}
+
+.chan-row.is-playing .chan-num {
+    color: #4de09d;
+}
+
+.chan-row.is-focused {
+    background-color: #005785;
+    border-color: #00c2ff;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.chan-row.is-focused .chan-num {
+    color: #9fe0ff;
+}
+
+.list-empty-msg {
+    padding: 40px 18px;
+    font-size: 19px;
+    line-height: 28px;
+    color: #89a0bf;
+    text-align: center;
+}
+
+/* ---------------- SAG UST: SEFFAF ONIZLEME ---------------- */
+#previewBox {
+    position: absolute;
+    left: 700px;
+    top: 64px;
+    width: 560px;
+    height: 316px;
+    background-color: transparent;
+}
+
+#previewBorder {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 560px;
+    height: 316px;
+    border: 2px solid #263859;
+    pointer-events: none;
+}
+
+#previewOverlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 560px;
+    height: 316px;
+    background-color: #090e1a;
+    text-align: center;
+    padding-top: 96px;
+}
+
+.preview-badge {
+    display: inline-block;
+    padding: 5px 16px;
+    background-color: #182742;
+    border: 1px solid #00a8e8;
+    border-radius: 4px;
+    color: #6bc6ff;
+    font-size: 16px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+.preview-badge.is-error {
+    background-color: #3d1418;
+    border-color: #e53935;
+    color: #ff8a80;
+}
+
+.preview-msg {
+    font-size: 22px;
+    font-weight: bold;
+    color: #ffffff;
+    padding: 0 28px;
+    margin-bottom: 10px;
+}
+
+.preview-submsg {
+    font-size: 16px;
+    color: #8da2bf;
+    padding: 0 28px;
+}
+
+/* Sag Kenar Dolgu */
+#rightEdge {
+    position: absolute;
+    left: 1260px;
+    top: 64px;
+    width: 20px;
+    height: 316px;
+    background-color: #101726;
+}
+
+/* ---------------- SAG ALT: KANAL BILGI PANELI ---------------- */
+#infoPanel {
+    position: absolute;
+    left: 700px;
+    top: 380px;
+    width: 580px;
+    height: 288px;
+    background-color: #101726;
+    border-top: 2px solid #1c2a42;
+    padding: 18px 24px;
+}
+
+.info-top-row {
+    position: relative;
+    height: 30px;
+    margin-bottom: 8px;
+}
+
+.info-ch-num {
+    display: inline-block;
+    padding: 3px 10px;
+    background-color: #1a2942;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #6bc6ff;
+    margin-right: 10px;
+}
+
+.info-ch-fav {
+    display: inline-block;
+    padding: 3px 10px;
+    background-color: #3b2d0d;
+    border: 1px solid #f5b82e;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #ffd45e;
+}
+
+.info-aspect {
+    position: absolute;
+    right: 0;
+    top: 0;
+    padding: 3px 10px;
+    background-color: #162238;
+    border: 1px solid #2b4269;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #9cb4d4;
+}
+
+.info-ch-name {
+    font-size: 26px;
+    font-weight: bold;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 6px;
+}
+
+.info-ch-group {
+    font-size: 17px;
+    color: #8ea6c7;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.info-stream-meta {
+    font-size: 16px;
+    color: #5bc2ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.info-divider {
+    height: 1px;
+    background-color: #1e2d47;
+    margin: 14px 0 12px 0;
+}
+
+.info-guide {
+    font-size: 15px;
+    color: #8da2bf;
+}
+
+.guide-row {
+    margin-bottom: 6px;
+    line-height: 22px;
+}
+
+.guide-key {
+    display: inline-block;
+    min-width: 82px;
+    padding: 1px 7px;
+    margin-right: 8px;
+    background-color: #1a2740;
+    border: 1px solid #304870;
+    border-radius: 3px;
+    color: #d6e7ff;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* ---------------- ALT REHBER CUBUGU ---------------- */
+#footerBar {
+    position: absolute;
+    left: 0;
+    top: 668px;
+    width: 1280px;
+    height: 52px;
+    background-color: #0a0f1c;
+    border-top: 2px solid #1d2b44;
+    padding: 12px 24px 0 24px;
+}
+
+.legend-item {
+    display: inline-block;
+    margin-right: 26px;
+    font-size: 16px;
+    color: #c5d4e8;
+    vertical-align: middle;
+}
+
+.legend-right {
+    float: right;
+    margin-right: 0;
+    margin-left: 24px;
+}
+
+.key-dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.dot-red    { background-color: #e53935; }
+.dot-green  { background-color: #43a047; }
+.dot-yellow { background-color: #fdd835; }
+.dot-blue   { background-color: #1e88e5; }
+
+.key-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    margin-right: 6px;
+    background-color: #1a2740;
+    border: 1px solid #38517a;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+/* ---------------- TAM EKRAN OSD ---------------- */
+#fsOsd {
+    position: absolute;
+    left: 40px;
+    bottom: 28px;
+    width: 1200px;
+    height: 112px;
+    z-index: 25;
+    background-color: #0c1322;
+    border: 2px solid #00a8e8;
+    border-radius: 8px;
+    padding: 18px 26px;
+}
+
+.fs-osd-left {
+    float: left;
+    width: 780px;
+}
+
+.fs-osd-top {
+    margin-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fs-ch-num {
+    display: inline-block;
+    padding: 4px 12px;
+    background-color: #00a8e8;
+    color: #06101c;
+    font-size: 22px;
+    font-weight: bold;
+    border-radius: 4px;
+    margin-right: 14px;
+    vertical-align: middle;
+}
+
+.fs-ch-name {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffffff;
+    vertical-align: middle;
+}
+
+.fs-fav-badge {
+    display: inline-block;
+    margin-left: 14px;
+    padding: 3px 10px;
+    background-color: #3b2d0d;
+    border: 1px solid #f5b82e;
+    border-radius: 4px;
+    color: #ffd45e;
+    font-size: 14px;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+.fs-osd-bottom {
+    font-size: 18px;
+    color: #9bb4d4;
+}
+
+.fs-sep {
+    margin: 0 10px;
+    color: #465d80;
+}
+
+.fs-play-state {
+    color: #5be8a6;
+    font-weight: bold;
+}
+
+.fs-osd-right {
+    float: right;
+    text-align: right;
+    width: 350px;
+}
+
+.fs-clock {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.fs-hints {
+    font-size: 14px;
+    color: #8da5c4;
+}
+
+#fsOverlay {
+    position: absolute;
+    left: 400px;
+    top: 280px;
+    width: 480px;
+    height: 150px;
+    z-index: 26;
+    background-color: #0c1322;
+    border: 2px solid #00a8e8;
+    border-radius: 8px;
+    text-align: center;
+    padding-top: 38px;
+}
+
+.fs-overlay-title {
+    font-size: 26px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.fs-overlay-sub {
+    font-size: 17px;
+    color: #8da5c4;
+    padding: 0 20px;
+}
+
+/* ---------------- KANAL NUMARASI GIRIS ROZETI ---------------- */
+#numInputBadge {
+    position: absolute;
+    right: 40px;
+    top: 36px;
+    min-width: 120px;
+    padding: 12px 22px;
+    z-index: 30;
+    background-color: #0c1322;
+    border: 2px solid #00c2ff;
+    border-radius: 8px;
+    font-size: 36px;
+    font-weight: bold;
+    color: #ffffff;
+    text-align: center;
+    letter-spacing: 3px;
+}
+
+/* ---------------- MODALLAR ---------------- */
+.modal-backdrop {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    z-index: 50;
+    background-color: rgba(5, 9, 18, 0.88);
+}
+
+.modal-box {
+    position: absolute;
+    background-color: #101829;
+    border: 2px solid #2b446e;
+    border-radius: 10px;
+}
+
+/* Ayarlar Modali */
+.settings-box {
+    left: 220px;
+    top: 66px;
+    width: 840px;
+    height: 588px;
+    padding: 26px 32px;
+}
+
+.modal-header {
+    border-bottom: 1px solid #223454;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+}
+
+.modal-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-right: 16px;
+}
+
+.modal-sub {
+    font-size: 16px;
+    color: #7ea3cc;
+}
+
+.settings-row {
+    margin-bottom: 18px;
+}
+
+.settings-label {
+    font-size: 16px;
+    color: #8fa8c9;
+    margin-bottom: 8px;
+}
+
+.settings-tabs {
+    height: 46px;
+}
+
+.mode-tab {
+    display: inline-block;
+    width: 246px;
+    height: 44px;
+    line-height: 40px;
+    margin-right: 12px;
+    text-align: center;
+    background-color: #162238;
+    border: 2px solid #2a3f63;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #b0c4de;
+}
+
+.mode-tab.is-active {
+    background-color: #1a3b5c;
+    border-color: #3693cc;
+    color: #ffffff;
+}
+
+.mode-tab.is-focused {
+    background-color: #005785;
+    border-color: #00c2ff;
+    color: #ffffff;
+}
+
+.settings-field {
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    background-color: #0b111e;
+    border: 2px solid #243759;
+    border-radius: 6px;
+}
+
+.settings-field.is-focused {
+    background-color: #0e243d;
+    border-color: #00c2ff;
+}
+
+.field-label {
+    font-size: 14px;
+    color: #7fa2c9;
+    margin-bottom: 4px;
+}
+
+.field-value {
+    font-size: 19px;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.settings-hint {
+    padding: 12px 16px;
+    background-color: #132036;
+    border-left: 4px solid #00a8e8;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 24px;
+    color: #b7cae0;
+    margin-top: 8px;
+}
+
+.settings-actions {
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    bottom: 24px;
+    text-align: right;
+}
+
+.action-btn {
+    display: inline-block;
+    padding: 12px 26px;
+    margin-left: 14px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.action-primary   { background-color: #154e75; border-color: #2577ad; }
+.action-secondary { background-color: #1c283d; border-color: #33486b; }
+.action-danger    { background-color: #6b1d24; border-color: #b5333f; }
+
+.action-btn.is-focused {
+    background-color: #0077b6;
+    border-color: #00d4ff;
+    color: #ffffff;
+}
+
+.action-danger.is-focused {
+    background-color: #c62828;
+    border-color: #ff8a80;
+}
+
+/* ---------------- EKRAN KLAVYESI (OSK) ---------------- */
+.osk-box {
+    left: 150px;
+    top: 70px;
+    width: 980px;
+    height: 580px;
+    padding: 22px 26px;
+    z-index: 60;
+}
+
+.osk-header {
+    position: relative;
+    height: 32px;
+    margin-bottom: 12px;
+}
+
+.osk-title {
+    font-size: 22px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.osk-tip {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    font-size: 15px;
+    color: #7ea3cc;
+}
+
+.osk-input-display {
+    height: 50px;
+    line-height: 46px;
+    padding: 0 16px;
+    margin-bottom: 16px;
+    background-color: #070b14;
+    border: 2px solid #00a8e8;
+    border-radius: 6px;
+    font-size: 22px;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.osk-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 24px;
+    background-color: #00c2ff;
+    vertical-align: middle;
+    margin-left: 2px;
+}
+
+.osk-grid {
+    width: 100%;
+}
+
+.osk-row {
+    height: 56px;
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.osk-key {
+    display: inline-block;
+    min-width: 64px;
+    height: 52px;
+    line-height: 48px;
+    margin: 0 3px;
+    padding: 0 10px;
+    background-color: #172338;
+    border: 2px solid #2b4063;
+    border-radius: 6px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #e6effa;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.osk-key.is-wide {
+    min-width: 118px;
+    font-size: 17px;
+    background-color: #1b2c47;
+}
+
+.osk-key.is-action {
+    min-width: 132px;
+    font-size: 18px;
+    background-color: #154e75;
+    border-color: #2577ad;
+}
+
+.osk-key.is-danger {
+    min-width: 110px;
+    font-size: 17px;
+    background-color: #5c1e24;
+    border-color: #9e333c;
+}
+
+.osk-key.is-focused {
+    background-color: #006da6;
+    border-color: #00e1ff;
+    color: #ffffff;
+}
+
+/* ---------------- CIKIS MODALI ---------------- */
+.confirm-box {
+    left: 390px;
+    top: 240px;
+    width: 500px;
+    height: 220px;
+    padding: 32px;
+    text-align: center;
+}
+
+.confirm-title {
+    font-size: 26px;
+    font-weight: bold;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.confirm-sub {
+    font-size: 17px;
+    color: #8da5c4;
+    margin-bottom: 34px;
+}
+
+.confirm-actions {
+    text-align: center;
+}
+
+.confirm-actions .action-btn {
+    margin: 0 10px;
+}
+
+/* ---------------- TOAST ---------------- */
+#toastBox {
+    position: absolute;
+    left: 340px;
+    bottom: 72px;
+    width: 600px;
+    padding: 12px 22px;
+    z-index: 80;
+    background-color: #0f1b30;
+    border: 2px solid #00c2ff;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    text-align: center;
+}

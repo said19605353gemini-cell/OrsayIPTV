@@ -1,0 +1,190 @@
+# Orsay IPTV — Samsung UE48H5203AWXTK (2014 H-Serisi) Canlı IPTV Uygulaması
+
+**Samsung UE48H5203AWXTK** (2014 H-Serisi) başta olmak üzere Tizen öncesi **Samsung Orsay OS** (2013–2014 Smart Hub) televizyonlar için sıfırdan geliştirilmiş, saf **ES5 JavaScript** ve donanım hızlandırmalı **SEF Player** tabanlı canlı IPTV uygulamasıdır.
+
+> **Önemli Bilgi:** Samsung 2014 H-serisi televizyonlar Tizen OS değil **Orsay OS** kullanır. Bu proje modern Tizen `.wgt` / `avplay` API'leri yerine doğrudan Orsay `$MANAGER_WIDGET` ve `SAMSUNG-INFOLINK-SEF` arayüzleri hedeflenerek yazılmıştır.
+
+---
+
+## Öne Çıkan Özellikler
+
+- **Kutudan Çıktığı Gibi 22 Ücretsiz Türk TV Kanalı:** İlk açılışta hiçbir ayar gerektirmeden `http://` tabanlı resmi şifresiz kanallar hazır gelir.
+- **M3U / M3U8 URL Desteği:** Büyük kanallı listelerde TV'yi dondurmayan parçalı (chunked) M3U ayrıştırıcı (`group-title`, `#EXTGRP`, `tvg-name`, `tvg-logo`).
+- **Xtream Codes API Desteği:** Sunucu adresi + Kullanıcı adı + Şifre ile otomatik kategori ve canlı kanal çekme (`HLS .m3u8` ve `MPEG-TS .ts` seçimi).
+- **Sanal Liste (Virtual Scroll) Mimarisi:** 10.000+ kanallı listelerde bile yalnızca görünen satırları (11 kategori + 10 kanal DOM yuvası) güncelleyerek 2014 TV RAM sınırına takılmadan akıcı çalışır.
+- **Canlı Ön İzleme + Tam Ekran OSD:** İlk `OK` basışında sağ üst pencerede ön izleme başlatır, ikinci `OK` basışında tam ekrana geçer (`16:9` / `4:3` oran değiştirme ve otomatik gizlenen OSD).
+- **Favoriler, Arama ve Numara ile Geçiş:** `Sarı` tuşla favori ekleme/çıkarma, `Kırmızı` tuşla Türkçe ekran klavyesi (OSK) üzerinden kanal arama, `0-9` tuşlarıyla doğrudan kanal numarasına atlama.
+- **Kalıcı Hafıza:** Ayarlarınız ve favori kanallarınız TV'nin dahili `FileSystem` alanına (`localStorage` yedekli) kaydedilir.
+
+---
+
+## Dahili Ücretsiz Kanallar (22 Kanal)
+
+Uygulama varsayılan `Ucretsiz TV (TR)` modunda aşağıdaki kategorilerle açılır:
+
+| Kategori | Kanallar |
+| :--- | :--- |
+| **Ulusal (8)** | TRT 1, ATV, Kanal D, Star TV, NOW, TV8, A2 TV, Beyaz TV |
+| **Haber (5)** | TRT Haber, NTV, A Haber, Halk TV, TRT World |
+| **Spor (3)** | TRT Spor, TRT Spor Yıldız, A Spor |
+| **Belgesel & Kültür (2)** | TRT Belgesel, TRT 2 |
+| **Çocuk (3)** | TRT Çocuk, Minika Çocuk, Minika Go |
+| **Müzik (1)** | TRT Müzik |
+
+> **Not:** Kanallar 2014 Samsung Orsay TV'nin eski TLS sınırlamalarına takılmaması için `http://` HLS akışlarıyla eklenmiştir. İleride bir yayıncı linki değişirse `playlist.js` dosyasından güncelleyebilir veya kendi M3U/Xtream listenizi girebilirsiniz.
+
+---
+
+## 1. Kendi IPTV Listenizi Ekleme
+
+### Yöntem A — Bilgisayardan (`playlist.js`)
+Kumandayla uzun URL veya şifre yazmak istemiyorsanız TV'ye göndermeden önce [`playlist.js`](playlist.js) dosyasını düzenleyebilirsiniz:
+
+```javascript
+// M3U örneği:
+window.ORSAY_IPTV_CONFIG = {
+    defaultMode: 'm3u',
+    m3uUrl: 'http://saglayiciniz.com/get.php?username=KULLANICI&password=SIFRE&type=m3u_plus&output=hls',
+    xtream: { host: '', username: '', password: '', format: 'm3u8' },
+    demoChannels: [ /* ... */ ]
+};
+```
+
+```javascript
+// Xtream Codes örneği:
+window.ORSAY_IPTV_CONFIG = {
+    defaultMode: 'xtream',
+    m3uUrl: '',
+    xtream: {
+        host: 'http://sunucu.example.com:8080',
+        username: 'kullanici_adiniz',
+        password: 'sifreniz',
+        format: 'm3u8' // 'm3u8' veya 'ts'
+    },
+    demoChannels: [ /* ... */ ]
+};
+```
+
+### Yöntem B — TV Ekranından (Mavi Tuş)
+1. Uygulama açıkken kumandadaki **Mavi (D)** (veya **Tools**) tuşuna basın.
+2. Üst sekmeden **M3U / M3U8 URL** veya **Xtream Codes** seçin.
+3. Alanlara gelip **OK** tuşuna basarak ekran klavyesiyle bilgilerinizi girin ve **Kaydet ve Listeyi Yukle** butonuna basın.
+
+---
+
+## 2. Samsung UE48H5203AWXTK'ye Kurulum
+
+### Yöntem 1: Develop Hesabı ile Ağ Üzerinden Kurulum (Önerilen ve Kalıcı)
+
+Bu yöntem uygulamayı doğrudan TV'nin dahili hafızasına kurar; kurulumdan sonra bilgisayarı kapatabilirsiniz. *(PC ve TV aynı modemde olmalıdır.)*
+
+#### Adım 1: `.zip` Paketi Oluşturun
+1. Bu klasörün **içindeki** tüm dosya ve klasörleri (`index.html`, `config.xml`, `widget.info`, `playlist.js`, `css/`, `js/`, `images/`) seçip `OrsayIPTV.zip` olarak sıkıştırın.
+   - **Dikkat:** Zip'i açtığınızda doğrudan `config.xml` görünmelidir; içinde fazladan üst klasör olmamalıdır.
+2. `OrsayIPTV.zip` dosyasını boş bir klasöre (ör. `C:\tvkur\`) koyun ve sağ tık → **Özellikler** üzerinden tam **bayt** boyutunu not alın.
+
+#### Adım 2: `widgetlist.xml` Oluşturun ve 80 Portundan Yayınlayın
+Aynı klasöre (`C:\tvkur\widgetlist.xml`) aşağıdaki dosyayı kaydedin (`BURAYA_BAYT_BOYUTU` ve `BILGISAYAR_IP` alanlarını değiştirin):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<rsp stat="ok">
+    <list>
+        <widget id="OrsayIPTV">
+            <title>Orsay IPTV</title>
+            <compression type="zip" size="BURAYA_BAYT_BOYUTU"/>
+            <description>Samsung H-Serisi Canli IPTV</description>
+            <download>http://BILGISAYAR_IP/OrsayIPTV.zip</download>
+        </widget>
+    </list>
+</rsp>
+```
+
+Yönetici olarak PowerShell/CMD açıp **80 portunda** yerel HTTP sunucusu başlatın:
+```powershell
+cd C:\tvkur
+python -m http.server 80
+```
+*(Windows Güvenlik Duvarı sorarsa erişime izin verin. Tarayıcıdan `http://BILGISAYAR_IP/widgetlist.xml` açılıyorsa hazırdır.)*
+
+#### Adım 3: TV'den Senkronize Edin
+1. TV kumandasından **MENU → Smart Hub → Samsung Account → Oturum Aç** bölümüne girin.
+2. Kullanıcı adı / e-posta kısmına **`develop`** yazın (şifre isterse boş bırakın veya `000000` yazın) ve oturum açın.
+3. **Smart Hub → Uygulamalar (Samsung Apps)** ekranına gelin.
+4. Herhangi bir uygulamanın üstüne gelip kumandanın **OK (Enter)** tuşuna **2-3 saniye basılı tutun**.
+5. Açılan menüden **IP Setting** seçip bilgisayarınızın yerel IP adresini girin.
+6. Tekrar herhangi bir uygulamanın üstünde **OK** tuşuna basılı tutup **Start User App Sync** seçin.
+7. Kurulum bitince TV'yi kapatıp açın; **Orsay IPTV** uygulamalarınız arasında görünecektir.
+
+---
+
+### Yöntem 2: USB Bellek ile Deneme
+
+> **Not:** 2014 H-Serisi perakende yazılımlarının birçoğunda güvenlik nedeniyle USB üzerinden otomatik uygulama çalıştırma kapalıdır; görünmezse **Yöntem 1**'i kullanın.
+
+1. USB belleği **FAT32** olarak biçimlendirin.
+2. `OrsayIPTV` klasörünü olduğu gibi USB belleğin ana dizinine kopyalayın (`E:\OrsayIPTV\index.html`).
+3. TV açıkken USB'yi takın ve **Smart Hub → Uygulamalarım** ekranını kontrol edin.
+
+---
+
+## 3. Kumanda ve PC Test Tuşları
+
+Uygulama bilgisayarda herhangi bir modern tarayıcıda da (yerel bir HTTP sunucusu üzerinden) arayüz ve klavye testine uygundur:
+
+| İşlev | Samsung TV Kumandası | PC Tarayıcı Test Tuşu |
+| :--- | :--- | :--- |
+| Yukarı / Aşağı gezinme | `Yukarı` / `Aşağı` | `Yukarı` / `Aşağı` Ok |
+| Kategori ↔ Kanal geçişi | `Sol` / `Sağ` | `Sol` / `Sağ` Ok |
+| Ön izleme / Tam ekran / Seç | `OK (Enter)` | `Enter` |
+| Doğrudan Tam Ekran | `Play` | `P` |
+| Yayını Durdur | `Stop` | `S` |
+| Kanal Arama (OSK) | `Kırmızı (A)` | `R` veya `F1` |
+| Liste Yenile / Oran (`16:9` ↔ `4:3`) | `Yeşil (B)` | `G` veya `F2` |
+| Favori Ekle / Çıkar | `Sarı (C)` | `Y` / `F` veya `F3` |
+| Kaynak / Ayarlar Menüsü | `Mavi (D)` / `Tools` | `B` / `M` veya `F4` |
+| Hızlı Sayfa / Kanal Değiştir | `CH+` / `CH-` | `PageUp` / `PageDown` |
+| Tam Ekranda Bilgi Çubuğu (OSD) | `INFO` / `OK` | `I` / `Enter` |
+| Numarayla Kanal Seçimi | `0` – `9` | `0` – `9` |
+| Geri / Listeye Dön / Çıkış | `RETURN` / `EXIT` | `Backspace` / `Esc` |
+
+---
+
+## 4. Dosya Yapısı ve Teknik Mimari
+
+```text
+OrsayIPTV/
+├── index.html          # Orsay Common.API scriptleri, SEF/NNavi nesneleri, HTML iskeleti
+├── config.xml          # Samsung Orsay SDK widget manifesti (1280x720)
+├── widget.info         # Alpha blending ve çözünürlük tanımı
+├── playlist.js         # Ön tanımlı 22 TR kanal ve M3U/Xtream ayar şablonu
+├── css/
+│   └── main.css        # 1280x720 sabit arayüz; video bölgesi donanım için şeffaftır
+├── js/
+│   ├── platform.js     # Orsay TVKeyValue / PC klavye haritası ve FileSystem kayıt
+│   ├── player.js       # SEF Player (0.75 koordinat ölçekleme, |COMPONENT=HLS) & HTML5
+│   ├── m3u.js          # Parçalı (chunked) M3U / M3U8 ayrıştırıcı
+│   ├── xtream.js       # Xtream Codes player_api.php istemcisi
+│   ├── osk.js          # Kumanda yön tuşlu Türkçe ekran klavyesi
+│   └── app.js          # Sanal liste, favoriler, arama, tam ekran OSD kontrolcüsü
+└── images/             # Samsung Smart Hub ikonları (106x87, 115x95, 85x70, 95x78)
+```
+
+### Orsay H-Serisi İçin Kritik Teknik Detaylar
+- **Şeffaf Video Katmanı:** Orsay'da donanım videosu web sayfasının arkasında oynatıldığı için `html`, `body`, `#app` ve `#previewBox` şeffaf (`transparent`) tutulmuştur.
+- **Koordinat Ölçekleme:** HTML arayüz `1280×720` iken Orsay `SEF SetDisplayArea` `960×540` uzayında çalıştığı için video koordinatları otomatik olarak `0.75` katsayısıyla ölçeklenir.
+- **Saf ES5 Uyumluluğu:** 2014 TV'nin eski WebKit tarayıcısı için `let`/`const`, arrow function, template literal, `Promise`, `fetch`, CSS Grid ve CSS değişkenleri (`var()`) kesinlikle kullanılmamıştır.
+
+---
+
+## 5. Sorun Giderme ve Donanım Notları
+
+1. **`https://` Linkler Açılmıyorsa:** 2014 Orsay firmware'i modern TLS 1.2/1.3 şifrelerini desteklemez. Sağlayıcınızdan mutlaka `http://` link kullanın.
+2. **Ses Var Görüntü Yok / Siyah Ekran:** UE48H5203AWXTK donanımsal olarak **H.264 (AVC)** video ve **AAC / MP3 / AC3** ses destekler; **H.265 (HEVC)** ve 4K yayınlar 2014 donanımında açılmaz.
+3. **Yayın Donuyorsa (Xtream):** Ayarlardan yayın formatını `.m3u8` ile `.ts` arasında değiştirerek deneyin.
+
+---
+
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) altında paylaşılmıştır.

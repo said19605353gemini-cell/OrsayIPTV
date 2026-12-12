@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=1280, initial-scale=1.0" />
+    <title>Orsay IPTV</title>
+    <link rel="stylesheet" type="text/css" href="css/main.css" />
+
+    <!-- Samsung Orsay Common APIs (TV ortaminda otomatik yuklenir) -->
+    <script type="text/javascript" language="javascript" src="$MANAGER_WIDGET/Common/API/Widget.js"></script>
+    <script type="text/javascript" language="javascript" src="$MANAGER_WIDGET/Common/API/TVKeyValue.js"></script>
+    <script type="text/javascript" language="javascript" src="$MANAGER_WIDGET/Common/API/Plugin.js"></script>
+</head>
+<body onload="OrsayIPTV.App.init();" onunload="OrsayIPTV.App.destroy();">
+
+    <!-- Samsung Orsay Native Plugin Nesneleri -->
+    <object id="pluginSef" border="0" classid="clsid:SAMSUNG-INFOLINK-SEF" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+    <object id="pluginPlayer" border="0" classid="clsid:SAMSUNG-INFOLINK-PLAYER" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+    <object id="pluginObjectNNavi" border="0" classid="clsid:SAMSUNG-INFOLINK-NNAVI" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+    <object id="pluginObjectTVMW" border="0" classid="clsid:SAMSUNG-INFOLINK-TVMW" style="position:absolute;left:0;top:0;width:0;height:0;"></object>
+
+    <!-- TV Kumanda Odak Yakalayici -->
+    <a id="anchor" href="javascript:void(0);" onkeydown="return OrsayIPTV.App.onAnchorKeyDown(event);"></a>
+
+    <div id="app">
+        <!-- PC Tarayici Test Oynaticisi (Orsay TV'de gizlenir) -->
+        <video id="html5Video" preload="none"></video>
+
+        <!-- ANA ARAYUZ (Onizleme penceresi disinda tum paneller) -->
+        <div id="mainUi">
+            <!-- Ust Baslik Cubugu -->
+            <div id="headerBar">
+                <div class="header-left">
+                    <span class="brand-badge">IPTV</span>
+                    <span class="brand-title">ORSAY CANLI TV</span>
+                    <span id="sourceBadge" class="source-badge">UCRETSIZ</span>
+                </div>
+                <div class="header-right">
+                    <span id="headerStats" class="header-stats">0 Kanal</span>
+                    <span id="clockText" class="clock-text">--:--</span>
+                </div>
+            </div>
+
+            <!-- Sol Panel: Kategoriler -->
+            <div id="catPanel">
+                <div class="panel-header">
+                    <span class="panel-title">KATEGORILER</span>
+                    <span id="catCountBadge" class="panel-count">0</span>
+                </div>
+                <div id="catList" class="virtual-list"></div>
+                <div class="scroll-track cat-track">
+                    <div id="catScrollThumb" class="scroll-thumb"></div>
+                </div>
+            </div>
+
+            <!-- Orta Panel: Kanallar -->
+            <div id="chanPanel">
+                <div class="panel-header">
+                    <span id="chanPanelTitle" class="panel-title">KANALLAR</span>
+                    <span id="searchPill" class="search-pill" style="display:none;"></span>
+                </div>
+                <div id="chanList" class="virtual-list"></div>
+                <div class="scroll-track chan-track">
+                    <div id="chanScrollThumb" class="scroll-thumb"></div>
+                </div>
+            </div>
+
+            <!-- Sag Ust: Seffaf Onizleme Video Penceresi -->
+            <div id="previewBox">
+                <div id="previewOverlay">
+                    <div id="previewStatusBadge" class="preview-badge">HAZIR</div>
+                    <div id="previewMessage" class="preview-msg">Bir kanal secip OK tusuna basin</div>
+                    <div id="previewSubMessage" class="preview-submsg">Tam ekran icin tekrar OK tusuna basin</div>
+                </div>
+                <div id="previewBorder"></div>
+            </div>
+
+            <!-- Sag Kenar Dolgu Seridi -->
+            <div id="rightEdge"></div>
+
+            <!-- Sag Alt: Kanal Bilgi Paneli -->
+            <div id="infoPanel">
+                <div class="info-top-row">
+                    <span id="infoChNum" class="info-ch-num">---</span>
+                    <span id="infoChFav" class="info-ch-fav" style="display:none;">&#9733; FAVORI</span>
+                    <span id="infoAspect" class="info-aspect">16:9</span>
+                </div>
+                <div id="infoChName" class="info-ch-name">Kanal secilmedi</div>
+                <div id="infoChGroup" class="info-ch-group">Kategori: -</div>
+                <div id="infoStreamMeta" class="info-stream-meta">Yayin durumu: Beklemede</div>
+
+                <div class="info-divider"></div>
+
+                <div class="info-guide">
+                    <div class="guide-row"><span class="guide-key">OK</span> Ilk basista onizleme, ikinci basista tam ekran</div>
+                    <div class="guide-row"><span class="guide-key">SOL / SAG</span> Kategori ve kanal listesi arasi gecis</div>
+                    <div class="guide-row"><span class="guide-key">CH+ / CH-</span> Hizli kanal veya sayfa gecisi</div>
+                    <div class="guide-row"><span class="guide-key">0 - 9</span> Kanal numarasi ile dogrudan gecis</div>
+                </div>
+            </div>
+
+            <!-- Alt Kumanda Tus Rehberi -->
+            <div id="footerBar">
+                <div class="legend-item"><span class="key-dot dot-red"></span>Kirmizi: Ara</div>
+                <div class="legend-item"><span class="key-dot dot-green"></span>Yesil: Yenile / Oran</div>
+                <div class="legend-item"><span class="key-dot dot-yellow"></span>Sari: Favori</div>
+                <div class="legend-item"><span class="key-dot dot-blue"></span>Mavi: Kaynak / Ayarlar</div>
+                <div class="legend-item legend-right"><span class="key-pill">OK</span> Izle / Tam Ekran</div>
+                <div class="legend-item legend-right"><span class="key-pill">RETURN</span> Cikis</div>
+            </div>
+        </div>
+
+        <!-- TAM EKRAN BILGI CUBUGU (OSD) -->
+        <div id="fsOsd" style="display:none;">
+            <div class="fs-osd-left">
+                <div class="fs-osd-top">
+                    <span id="fsChNum" class="fs-ch-num">001</span>
+                    <span id="fsChName" class="fs-ch-name">Kanal Adi</span>
+                    <span id="fsFavBadge" class="fs-fav-badge" style="display:none;">&#9733; FAVORI</span>
+                </div>
+                <div class="fs-osd-bottom">
+                    <span id="fsChGroup" class="fs-ch-group">Kategori</span>
+                    <span class="fs-sep">|</span>
+                    <span id="fsPlayState" class="fs-play-state">Oynatiliyor</span>
+                    <span class="fs-sep">|</span>
+                    <span id="fsAspectBadge" class="fs-aspect-badge">16:9</span>
+                </div>
+            </div>
+            <div class="fs-osd-right">
+                <div id="fsClock" class="fs-clock">--:--</div>
+                <div class="fs-hints">CH+/-: Kanal &bull; SARI: Favori &bull; YESIL: 16:9/4:3 &bull; RETURN: Liste</div>
+            </div>
+        </div>
+
+        <!-- TAM EKRAN HATA / YUKLENIYOR KATMANI -->
+        <div id="fsOverlay" style="display:none;">
+            <div id="fsOverlayTitle" class="fs-overlay-title">Baglaniyor...</div>
+            <div id="fsOverlaySub" class="fs-overlay-sub">Yayin yukleniyor</div>
+        </div>
+
+        <!-- KANAL NUMARASI GIRIS KUTUSU -->
+        <div id="numInputBadge" style="display:none;">---</div>
+
+        <!-- KAYNAK VE AYARLAR MODALI -->
+        <div id="settingsModal" class="modal-backdrop" style="display:none;">
+            <div class="modal-box settings-box">
+                <div class="modal-header">
+                    <span class="modal-title">IPTV KAYNAK AYARLARI</span>
+                    <span class="modal-sub">Kumanda ile secip OK tusuna basin</span>
+                </div>
+
+                <!-- Kaynak Turu Secimi -->
+                <div class="settings-row">
+                    <div class="settings-label">Kaynak Turu</div>
+                    <div class="settings-tabs">
+                        <div id="tabModeM3u" class="mode-tab">M3U / M3U8 URL</div>
+                        <div id="tabModeXtream" class="mode-tab">Xtream Codes</div>
+                        <div id="tabModeDemo" class="mode-tab">Ucretsiz TV (TR)</div>
+                    </div>
+                </div>
+
+                <!-- M3U Alanlari -->
+                <div id="m3uFields">
+                    <div id="fieldM3uUrl" class="settings-field">
+                        <div class="field-label">M3U / M3U8 Baglanti Adresi (URL)</div>
+                        <div id="valM3uUrl" class="field-value">http://...</div>
+                    </div>
+                    <div class="settings-hint">
+                        Ipucu: 2014 Samsung Orsay TV'ler eski TLS nedeniyle <strong>http://</strong> adreslerinde daha kararli calisir.
+                    </div>
+                </div>
+
+                <!-- Xtream Alanlari -->
+                <div id="xtreamFields" style="display:none;">
+                    <div id="fieldXtHost" class="settings-field">
+                        <div class="field-label">Sunucu Adresi (Host:Port)</div>
+                        <div id="valXtHost" class="field-value">http://sunucu:8080</div>
+                    </div>
+                    <div id="fieldXtUser" class="settings-field">
+                        <div class="field-label">Kullanici Adi</div>
+                        <div id="valXtUser" class="field-value">kullanici</div>
+                    </div>
+                    <div id="fieldXtPass" class="settings-field">
+                        <div class="field-label">Sifre</div>
+                        <div id="valXtPass" class="field-value">sifre</div>
+                    </div>
+                    <div id="fieldXtFormat" class="settings-field">
+                        <div class="field-label">Canli Yayin Formati (OK ile degistir)</div>
+                        <div id="valXtFormat" class="field-value">HLS (.m3u8) - Onerilen</div>
+                    </div>
+                </div>
+
+                <!-- Ucretsiz TV Bilgisi -->
+                <div id="demoFields" style="display:none;">
+                    <div class="settings-hint">
+                        Bu mod, 2014 Samsung Orsay TV uyumlu <strong>http://</strong> tabanli dahili ucretsiz resmi Turk TV kanallarini (TRT, ATV, Kanal D, Star, NOW, TV8 vb.) yukler.
+                    </div>
+                </div>
+
+                <!-- Kaydet / Iptal Butonlari -->
+                <div class="settings-actions">
+                    <div id="btnSettingsSave" class="action-btn action-primary">Kaydet ve Listeyi Yukle</div>
+                    <div id="btnSettingsCancel" class="action-btn action-secondary">Iptal (Return)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EKRAN KLAVYESI (OSK) MODALI -->
+        <div id="oskModal" class="modal-backdrop" style="display:none;">
+            <div class="modal-box osk-box">
+                <div class="osk-header">
+                    <span id="oskTitle" class="osk-title">Metin Girisi</span>
+                    <span class="osk-tip">Yön tuslari + OK &bull; Kirmizi: Sil &bull; Mavi: Tamam</span>
+                </div>
+                <div id="oskInputDisplay" class="osk-input-display"></div>
+                <div id="oskGrid" class="osk-grid"></div>
+            </div>
+        </div>
+
+        <!-- CIKIS ONAY MODALI -->
+        <div id="confirmModal" class="modal-backdrop" style="display:none;">
+            <div class="modal-box confirm-box">
+                <div class="confirm-title">Uygulamadan cikilsin mi?</div>
+                <div class="confirm-sub">Samsung Smart Hub ekranina donulecek.</div>
+                <div class="confirm-actions">
+                    <div id="btnConfirmNo" class="action-btn action-primary">Hayir, Kal</div>
+                    <div id="btnConfirmYes" class="action-btn action-danger">Evet, Cik</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DURUM BILDIRIM KUTUSU (TOAST) -->
+        <div id="toastBox" style="display:none;"></div>
+    </div>
+
+    <!-- Uygulama Scriptleri (Yukleme Sirasi Onemlidir - Saf ES5) -->
+    <script type="text/javascript" src="playlist.js"></script>
+    <script type="text/javascript" src="js/platform.js"></script>
+    <script type="text/javascript" src="js/player.js"></script>
+    <script type="text/javascript" src="js/m3u.js"></script>
+    <script type="text/javascript" src="js/xtream.js"></script>
+    <script type="text/javascript" src="js/osk.js"></script>
+    <script type="text/javascript" src="js/app.js"></script>
+</body>
+</html>
